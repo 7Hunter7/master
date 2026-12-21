@@ -84,19 +84,19 @@ const badgeIconSize = computed<string>(() =>
     color: var(--colorTextSecondary);
   }
   &.success {
-    background: rgba(72, 187, 120, 0.1);
+    background: rgba(var(--colorSuccess-rgb), 0.1);
     color: var(--colorTextGreen);
-    border: 1px solid rgba(72, 187, 120, 0.3);
+    border: 1px solid rgba(var(--colorSuccess-rgb), 0.3);
   }
   &.warning {
-    background: rgba(237, 137, 54, 0.1);
+    background: rgba(var(--colorWarning-rgb), 0.1);
     color: var(--colorTextWarning);
-    border: 1px solid rgba(237, 137, 54, 0.3);
+    border: 1px solid rgba(var(--colorWarning-rgb), 0.3);
   }
   &.error {
-    background: rgba(245, 101, 101, 0.1);
+    background: rgba(var(--colorError-rgb), 0.1);
     color: var(--colorTextRed);
-    border: 1px solid rgba(245, 101, 101, 0.3);
+    border: 1px solid rgba(var(--colorError-rgb), 0.3);
   }
   &.hint {
     display: flex;

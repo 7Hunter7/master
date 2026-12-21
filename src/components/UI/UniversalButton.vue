@@ -366,12 +366,14 @@ function handleClick(event: MouseEvent): void {
     &.primary {
       background: var(--gradientSuccess);
     }
-    &.outline {
-      border-color: #48bb78;
-      color: #48bb78;
-      &:hover {
-        background: #48bb78;
-        color: var(--colorTextContrast);
+    &.success {
+      &.outline {
+        border-color: var(--colorSuccess);
+        color: var(--colorSuccess);
+        &:hover {
+          background: var(--colorSuccess);
+          color: var(--colorTextContrast);
+        }
       }
     }
   }

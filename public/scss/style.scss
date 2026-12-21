@@ -197,8 +197,9 @@
 
   /* Текст состояний (для бейджей) */
   --colorTextGreen: var(--colorSuccess-700);
-  --colorTextWarning: var(--colorWarning-700);
   --colorTextRed: var(--colorError-700);
+  --colorTextOrange: var(--colorWarning-600);
+  --colorTextWarning: var(--colorWarning-700);
 
   /* Границы */
   --colorBorderDefault: var(--colorNeutral-200);
@@ -261,8 +262,9 @@
   --colorInfo-rgb: 59, 130, 246;
 
   --colorTextGreen: #4ade80;
-  --colorTextWarning: #fbbf24;
   --colorTextRed: #f87171;
+  --colorTextOrange: var(--colorWarning-600);
+  --colorTextWarning: #fbbf24;
 
   --colorBorderDefault: var(--colorNeutral-700);
   --colorBorderInput: var(--colorNeutral-600);
@@ -323,8 +325,9 @@
     --colorInfo-rgb: 59, 130, 246;
 
     --colorTextGreen: #4ade80;
-    --colorTextWarning: #fbbf24;
     --colorTextRed: #f87171;
+    --colorTextOrange: var(--colorWarning-600);
+    --colorTextWarning: #fbbf24;
 
     --colorBorderDefault: var(--colorNeutral-700);
     --colorBorderInput: var(--colorNeutral-600);
