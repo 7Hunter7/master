@@ -36,18 +36,21 @@
   /* ========== СЕМАНТИКА ========== */
   --colorSuccess-50: #f0fdf4;
   --colorSuccess-100: #dcfce7;
+  --colorSuccess-200: #bbf7d0;
   --colorSuccess-500: #22c55e;
   --colorSuccess-600: #16a34a;
   --colorSuccess-700: #15803d;
 
   --colorWarning-50: #fffbeb;
   --colorWarning-100: #fef3c7;
+  --colorWarning-200: #fde68a;
   --colorWarning-500: #f59e0b;
   --colorWarning-600: #d97706;
   --colorWarning-700: #b45309;
 
   --colorError-50: #fef2f2;
   --colorError-100: #fee2e2;
+  --colorError-200: #fecaca;
   --colorError-500: #ef4444;
   --colorError-600: #dc2626;
   --colorError-700: #b91c1c;
@@ -156,8 +159,11 @@
 
   /* Фон */
   --colorBackgroundPrimary: #ffffff;
+  --colorBackgroundPrimary-rgb: 255, 255, 255;
   --colorBackgroundSecondary: var(--colorNeutral-50);
+  --colorBackgroundSecondary-rgb: 250, 250, 250;
   --colorBackgroundTertiary: var(--colorNeutral-100);
+  --colorBackgroundTertiary-rgb: 244, 244, 245;
   --colorBackgroundHover: var(--colorNeutral-100);
   --colorBackgroundModal: rgba(24, 24, 27, 0.6);
 
@@ -218,8 +224,11 @@
   --colorTextContrast: var(--colorNeutral-950);
 
   --colorBackgroundPrimary: var(--colorNeutral-900);
+  --colorBackgroundPrimary-rgb: 24, 24, 27;
   --colorBackgroundSecondary: var(--colorNeutral-800);
+  --colorBackgroundSecondary-rgb: 39, 39, 42;
   --colorBackgroundTertiary: var(--colorNeutral-700);
+  --colorBackgroundTertiary-rgb: 63, 63, 70;
   --colorBackgroundHover: var(--colorNeutral-700);
   --colorBackgroundModal: rgba(0, 0, 0, 0.7);
 
@@ -264,6 +273,69 @@
   --boxShadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
   --boxShadowStrong: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
   --boxShadowModal: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+}
+
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-theme='light']) {
+    /* ========== СЕМАНТИЧЕСКИЕ ТОКЕНЫ (авто) ========== */
+    /* ДУБЛИРУЮТ [data-theme='dark'] */
+    --colorTextPrimary: var(--colorNeutral-50);
+    --colorTextSecondary: var(--colorNeutral-300);
+    --colorTextTertiary: var(--colorNeutral-500);
+    --colorTextDisabled: var(--colorNeutral-600);
+    --colorTextContrast: var(--colorNeutral-950);
+
+    --colorBackgroundPrimary: var(--colorNeutral-900);
+    --colorBackgroundPrimary-rgb: 24, 24, 27;
+    --colorBackgroundSecondary: var(--colorNeutral-800);
+    --colorBackgroundSecondary-rgb: 39, 39, 42;
+    --colorBackgroundTertiary: var(--colorNeutral-700);
+    --colorBackgroundTertiary-rgb: 63, 63, 70;
+    --colorBackgroundHover: var(--colorNeutral-700);
+    --colorBackgroundModal: rgba(0, 0, 0, 0.7);
+
+    /* Акцент в тёмной теме — светлее, чтобы не терялся */
+    --colorPrimary: var(--colorAccent-400);
+    --colorPrimaryHover: var(--colorAccent-300);
+    --colorPrimaryActive: var(--colorAccent-500);
+    --colorPrimary-rgb: 129, 140, 248;
+    --colorBackgroundAccent: var(--colorAccent-500);
+    --colorBackgroundAccentHover: var(--colorAccent-400);
+    --colorBackgroundAccentActive: var(--colorAccent-600);
+
+    /* Семантика — светлее */
+    --colorSuccess: var(--colorSuccess-500);
+    --colorSuccess-rgb: 34, 197, 94;
+    --colorSuccessBg: rgba(34, 197, 94, 0.1);
+    --colorSuccessBorder: rgba(34, 197, 94, 0.3);
+
+    --colorWarning: var(--colorWarning-500);
+    --colorWarning-rgb: 245, 158, 11;
+    --colorWarningBg: rgba(245, 158, 11, 0.1);
+    --colorWarningBorder: rgba(245, 158, 11, 0.3);
+
+    --colorError: var(--colorError-500);
+    --colorError-rgb: 239, 68, 68;
+    --colorErrorBg: rgba(239, 68, 68, 0.1);
+    --colorErrorBorder: rgba(239, 68, 68, 0.3);
+
+    --colorInfo: var(--colorInfo-500);
+    --colorInfo-rgb: 59, 130, 246;
+
+    --colorTextGreen: #4ade80;
+    --colorTextWarning: #fbbf24;
+    --colorTextRed: #f87171;
+
+    --colorBorderDefault: var(--colorNeutral-700);
+    --colorBorderInput: var(--colorNeutral-600);
+    --borderDefault: 1px solid var(--colorBorderDefault);
+    --borderInput: 1px solid var(--colorBorderInput);
+
+    --boxShadowLite: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+    --boxShadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+    --boxShadowStrong: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+    --boxShadowModal: 0 25px 50px -12px rgb(0 0 0 / 0.6);
+  }
 }
 
 /* Универсальное правило для всех контейнеров */
