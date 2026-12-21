@@ -306,10 +306,9 @@ onBeforeUnmount(() => {
     flex: 1;
     display: flex;
     flex-direction: column;
-    max-height: calc(90vh - 200px);
-    overflow-y: auto;
     &.is-scrollable {
       overflow-y: auto;
+      max-height: calc(90vh - 200px);
     }
     &.no-padding {
       padding: 0;
