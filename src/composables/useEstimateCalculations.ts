@@ -1,5 +1,5 @@
 // Ключевые вычисления
-import type { EstimateItem } from '@/types/estimate'
+import type { EstimateItem, EstimateTotals } from '@/types/estimate'
 
 export function useEstimateCalculations() {
   const materialCost = (item: EstimateItem): number => item.quantity * item.unitPrice
@@ -8,20 +8,15 @@ export function useEstimateCalculations() {
 
   const itemTotal = (item: EstimateItem): number => materialCost(item) + installCost(item)
 
-  const totalMaterial = (items: EstimateItem[]): number =>
-    items.reduce((sum, i) => sum + materialCost(i), 0)
-
-  const totalInstall = (items: EstimateItem[]): number =>
-    items.reduce((sum, i) => sum + installCost(i), 0)
-
-  const grandTotal = (items: EstimateItem[]): number => totalMaterial(items) + totalInstall(items)
-
-  return {
-    materialCost,
-    installCost,
-    itemTotal,
-    totalMaterial,
-    totalInstall,
-    grandTotal,
+  const totals = (items: EstimateItem[]): EstimateTotals => {
+    let material = 0
+    let install = 0
+    for (const item of items) {
+      material += materialCost(item)
+      install += installCost(item)
+    }
+    return { material, install, grand: material + install }
   }
+
+  return { materialCost, installCost, itemTotal, totals }
 }
