@@ -160,7 +160,7 @@ function onRemove(id: string): void {
     }
     td {
       padding: var(--spacing-s);
-      vertical-align: top;
+      vertical-align: center;
       font-size: var(--descriptionFontSize);
       color: var(--colorTextPrimary);
     }
