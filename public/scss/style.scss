@@ -6,41 +6,64 @@
 @use './validation';
 @use './utilities';
 
-// Общие переменные (не зависят от темы)
 :root {
-  /* Базовые цвета (одинаковые для всех тем) */
-  --colorPrimary: #667eea;
-  --colorPrimaryDark: #764ba2;
-  --colorSecondary: #f093fb;
-  --colorAccent: #ff6b6b;
+  /* ========== БАЗОВАЯ ПАЛИТРА (нейтральные) ========== */
+  /* Zinc-подобная, чуть теплее Tailwind slate */
+  --colorNeutral-50: #fafafa;
+  --colorNeutral-100: #f4f4f5;
+  --colorNeutral-200: #e4e4e7;
+  --colorNeutral-300: #d4d4d8;
+  --colorNeutral-400: #a1a1aa;
+  --colorNeutral-500: #71717a;
+  --colorNeutral-600: #52525b;
+  --colorNeutral-700: #3f3f46;
+  --colorNeutral-800: #27272a;
+  --colorNeutral-900: #18181b;
+  --colorNeutral-950: #09090b;
 
-  --colorSuccess: #139650;
-  --colorWarning: #ed8936;
-  --colorDanger: #f56565;
-  --colorError: #e22e22;
-  --colorInfo: #4299e1;
-  --colorWhite: #fff;
+  /* ========== АКЦЕНТ (Indigo) ========== */
+  --colorAccent-50: #eef2ff;
+  --colorAccent-100: #e0e7ff;
+  --colorAccent-200: #c7d2fe;
+  --colorAccent-300: #a5b4fc;
+  --colorAccent-400: #818cf8;
+  --colorAccent-500: #6366f1; /* основной */
+  --colorAccent-600: #4f46e5; /* hover */
+  --colorAccent-700: #4338ca; /* active */
+  --colorAccent-800: #3730a3;
+  --colorAccent-900: #312e81;
+
+  /* ========== СЕМАНТИКА ========== */
+  --colorSuccess-50: #f0fdf4;
+  --colorSuccess-100: #dcfce7;
+  --colorSuccess-500: #22c55e;
+  --colorSuccess-600: #16a34a;
+  --colorSuccess-700: #15803d;
+
+  --colorWarning-50: #fffbeb;
+  --colorWarning-100: #fef3c7;
+  --colorWarning-500: #f59e0b;
+  --colorWarning-600: #d97706;
+  --colorWarning-700: #b45309;
+
+  --colorError-50: #fef2f2;
+  --colorError-100: #fee2e2;
+  --colorError-500: #ef4444;
+  --colorError-600: #dc2626;
+  --colorError-700: #b91c1c;
+
+  --colorInfo-50: #eff6ff;
+  --colorInfo-100: #dbeafe;
+  --colorInfo-500: #3b82f6;
+  --colorInfo-600: #2563eb;
+  --colorInfo-700: #1d4ed8;
 
   /* Градиенты */
-  --gradientPrimary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
-  --gradientSecondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
-  --gradientAccent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
-  --gradientStock: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
-
-  --gradientSuccess: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
-  --gradientWarning: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
-  --gradientError: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
-
-  /* RGB значения для прозрачности */
-  --colorPrimary-rgb: 102, 126, 234;
-  --colorSecondary-rgb: 240, 147, 251;
-  --colorTextTertiary-rgb: 113, 128, 150;
-  --colorWhite-rgb: 255, 255, 255;
-  --colorError-rgb: 226, 46, 34;
-  --colorSuccess-rgb: 19, 150, 80;
-  --colorWarning-rgb: 237, 137, 54;
-
-  --colorSpinner: var(--colorPrimary);
+  --gradientPrimary: linear-gradient(135deg, var(--colorAccent-500), var(--colorAccent-700));
+  --gradientAccent: linear-gradient(135deg, #8b5cf6, #7c3aed);
+  --gradientSuccess: linear-gradient(135deg, var(--colorSuccess-500), var(--colorSuccess-700));
+  --gradientWarning: linear-gradient(135deg, var(--colorWarning-500), var(--colorWarning-700));
+  --gradientError: linear-gradient(135deg, var(--colorError-500), var(--colorError-700));
 
   /* Размеры и шрифты */
   --fontScale: 1; // Масштаб шрифта (1 = 100%)
@@ -121,106 +144,126 @@
   --z-max: 9999;
 }
 
-/* Светлая тема по умолчанию */
+/* ========== СЕМАНТИЧЕСКИЕ ТОКЕНЫ (светлая тема) ========== */
 :root,
 [data-theme='light'] {
   /* Текст */
-  --colorTextPrimary: #1a1a1a;
-  --colorTextSecondary: #4a5568;
-  --colorTextTertiary: #718096;
+  --colorTextPrimary: var(--colorNeutral-900);
+  --colorTextSecondary: var(--colorNeutral-600);
+  --colorTextTertiary: var(--colorNeutral-400);
+  --colorTextDisabled: var(--colorNeutral-300);
   --colorTextContrast: #ffffff;
-  --colorBorderDefault: #e2e8f0;
-  --colorBorderInput: #cbd5e0;
-  --colorTextGreen: #139650;
-  --colorTextOrange: #ff9800;
-  --colorTextRed: #e22e22;
-  --colorBackgroundPrimary-rgb: 255, 255, 255;
-  --colorBackgroundSecondary-rgb: 247, 250, 252;
-  --colorBackgroundTertiary-rgb: 237, 242, 247;
 
   /* Фон */
   --colorBackgroundPrimary: #ffffff;
-  --colorBackgroundSecondary: #f7fafc;
-  --colorBackgroundTertiary: #edf2f7;
-  --colorBackgroundModal: rgba(90, 94, 100, 0.9);
+  --colorBackgroundSecondary: var(--colorNeutral-50);
+  --colorBackgroundTertiary: var(--colorNeutral-100);
+  --colorBackgroundHover: var(--colorNeutral-100);
+  --colorBackgroundModal: rgba(24, 24, 27, 0.6);
 
-  /* Акцентные цвета */
+  /* Акцент */
+  --colorPrimary: var(--colorAccent-500);
+  --colorPrimaryHover: var(--colorAccent-600);
+  --colorPrimaryActive: var(--colorAccent-700);
+  --colorPrimary-rgb: 99, 102, 241;
   --colorBackgroundAccent: var(--colorPrimary);
-  --colorBackgroundAccentHover: #5a67d8;
-  --colorBackgroundAccentActive: #4c51bf;
+  --colorBackgroundAccentHover: var(--colorPrimaryHover);
+  --colorBackgroundAccentActive: var(--colorPrimaryActive);
+
+  /* Семантика */
+  --colorSuccess: var(--colorSuccess-500);
+  --colorSuccess-rgb: 34, 197, 94;
+  --colorSuccessBg: var(--colorSuccess-50);
+  --colorSuccessBorder: var(--colorSuccess-200);
+
+  --colorWarning: var(--colorWarning-500);
+  --colorWarning-rgb: 245, 158, 11;
+  --colorWarningBg: var(--colorWarning-50);
+  --colorWarningBorder: var(--colorWarning-200);
+
+  --colorError: var(--colorError-500);
+  --colorError-rgb: 239, 68, 68;
+  --colorErrorBg: var(--colorError-50);
+  --colorErrorBorder: var(--colorError-200);
+
+  --colorInfo: var(--colorInfo-500);
+  --colorInfo-rgb: 59, 130, 246;
+
+  /* Текст состояний (для бейджей) */
+  --colorTextGreen: var(--colorSuccess-700);
+  --colorTextWarning: var(--colorWarning-700);
+  --colorTextRed: var(--colorError-700);
 
   /* Границы */
-  --borderDefault: 1px solid #e2e8f0;
-  --borderInput: 1px solid #cbd5e0;
+  --colorBorderDefault: var(--colorNeutral-200);
+  --colorBorderInput: var(--colorNeutral-300);
+  --borderDefault: 1px solid var(--colorBorderDefault);
+  --borderInput: 1px solid var(--colorBorderInput);
   --borderInputActive: 1px solid var(--colorPrimary);
   --borderAccent: 2px solid var(--colorPrimary);
 
-  /* Тени */
-  --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
-  --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
-  --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  /* Тени (современные, мягкие) */
+  --boxShadowLite: 0 1px 2px 0 rgb(0 0 0 / 0.05);
+  --boxShadow: 0 1px 3px 0 rgb(0 0 0 / 0.1), 0 1px 2px -1px rgb(0 0 0 / 0.1);
+  --boxShadowStrong: 0 10px 15px -3px rgb(0 0 0 / 0.1), 0 4px 6px -4px rgb(0 0 0 / 0.1);
+  --boxShadowModal: 0 25px 50px -12px rgb(0 0 0 / 0.25);
 }
 
-/* Темная тема */
+/* ========== ТЁМНАЯ ТЕМА ========== */
 [data-theme='dark'] {
-  /* Текст */
-  --colorTextPrimary: #f7fafc;
-  --colorTextSecondary: #e2e8f0;
-  --colorTextTertiary: #a0aec0;
-  --colorTextContrast: #1a202c;
-  --colorBorderDefault: #4a5568;
-  --colorBorderInput: #718096;
-  --colorBackgroundPrimary-rgb: 26, 32, 44;
-  --colorBackgroundSecondary-rgb: 45, 55, 72;
-  --colorBackgroundTertiary-rgb: 74, 85, 104;
+  --colorTextPrimary: var(--colorNeutral-50);
+  --colorTextSecondary: var(--colorNeutral-300);
+  --colorTextTertiary: var(--colorNeutral-500);
+  --colorTextDisabled: var(--colorNeutral-600);
+  --colorTextContrast: var(--colorNeutral-950);
 
-  /* Фон */
-  --colorBackgroundPrimary: #1a202c;
-  --colorBackgroundSecondary: #2d3748;
-  --colorBackgroundTertiary: #4a5568;
-  --colorBackgroundModal: rgba(26, 32, 44, 0.95);
+  --colorBackgroundPrimary: var(--colorNeutral-900);
+  --colorBackgroundSecondary: var(--colorNeutral-800);
+  --colorBackgroundTertiary: var(--colorNeutral-700);
+  --colorBackgroundHover: var(--colorNeutral-700);
+  --colorBackgroundModal: rgba(0, 0, 0, 0.7);
 
-  /* Границы */
-  --borderDefault: 1px solid #4a5568;
-  --borderInput: 1px solid #718096;
-  --borderInputActive: 1px solid var(--colorPrimary);
+  /* Акцент в тёмной теме — светлее, чтобы не терялся */
+  --colorPrimary: var(--colorAccent-400);
+  --colorPrimaryHover: var(--colorAccent-300);
+  --colorPrimaryActive: var(--colorAccent-500);
+  --colorPrimary-rgb: 129, 140, 248;
+  --colorBackgroundAccent: var(--colorAccent-500);
+  --colorBackgroundAccentHover: var(--colorAccent-400);
+  --colorBackgroundAccentActive: var(--colorAccent-600);
 
-  /* Тени */
-  --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-  --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-  --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
-}
+  /* Семантика — светлее */
+  --colorSuccess: var(--colorSuccess-500);
+  --colorSuccess-rgb: 34, 197, 94;
+  --colorSuccessBg: rgba(34, 197, 94, 0.1);
+  --colorSuccessBorder: rgba(34, 197, 94, 0.3);
 
-/* Автоматическая тема (системная) */
-@media (prefers-color-scheme: dark) {
-  :root:not([data-theme]):not([data-theme='light']) {
-    /* Текст */
-    --colorTextPrimary: #f7fafc;
-    --colorTextSecondary: #e2e8f0;
-    --colorTextTertiary: #a0aec0;
-    --colorTextContrast: #1a202c;
-    --colorBorderDefault: #4a5568;
-    --colorBorderInput: #718096;
-    --colorBackgroundPrimary-rgb: 26, 32, 44;
-    --colorBackgroundSecondary-rgb: 45, 55, 72;
-    --colorBackgroundTertiary-rgb: 74, 85, 104;
+  --colorWarning: var(--colorWarning-500);
+  --colorWarning-rgb: 245, 158, 11;
+  --colorWarningBg: rgba(245, 158, 11, 0.1);
+  --colorWarningBorder: rgba(245, 158, 11, 0.3);
 
-    /* Фон */
-    --colorBackgroundPrimary: #1a202c;
-    --colorBackgroundSecondary: #2d3748;
-    --colorBackgroundTertiary: #4a5568;
-    --colorBackgroundModal: rgba(26, 32, 44, 0.95);
+  --colorError: var(--colorError-500);
+  --colorError-rgb: 239, 68, 68;
+  --colorErrorBg: rgba(239, 68, 68, 0.1);
+  --colorErrorBorder: rgba(239, 68, 68, 0.3);
 
-    /* Границы */
-    --borderDefault: 1px solid #4a5568;
-    --borderInput: 1px solid #718096;
-    --borderInputActive: 1px solid var(--colorPrimary);
+  --colorInfo: var(--colorInfo-500);
+  --colorInfo-rgb: 59, 130, 246;
 
-    /* Тени */
-    --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
-    --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
-  }
+  --colorTextGreen: #4ade80;
+  --colorTextWarning: #fbbf24;
+  --colorTextRed: #f87171;
+
+  --colorBorderDefault: var(--colorNeutral-700);
+  --colorBorderInput: var(--colorNeutral-600);
+  --borderDefault: 1px solid var(--colorBorderDefault);
+  --borderInput: 1px solid var(--colorBorderInput);
+
+  --boxShadowLite: 0 1px 2px 0 rgb(0 0 0 / 0.3);
+  --boxShadow: 0 1px 3px 0 rgb(0 0 0 / 0.4), 0 1px 2px -1px rgb(0 0 0 / 0.3);
+  --boxShadowStrong: 0 10px 15px -3px rgb(0 0 0 / 0.5), 0 4px 6px -4px rgb(0 0 0 / 0.4);
+  --boxShadowModal: 0 25px 50px -12px rgb(0 0 0 / 0.6);
 }
 
 /* Универсальное правило для всех контейнеров */
