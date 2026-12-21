@@ -385,14 +385,15 @@ function findOptionByValue(value: DropdownValue): DropdownOption | null {
   if (value === null || value === undefined || value === '') return null
   const stringValue = String(value)
   const matches = props.options.filter((option) => String(getOptionValue(option)) === stringValue)
-  if (matches.length === 0) return null
+  const first = matches[0]
+  if (!first) return null
 
   // Если value дублируется — сохраняем уже выбранный по optionId
   if (internalOptionId.value) {
     const selectedMatch = matches.find((option) => getOptionId(option) === internalOptionId.value)
     if (selectedMatch) return selectedMatch
   }
-  return matches[0]
+  return first
 }
 
 function initializeFromExternalValue(external: DropdownValue): void {
