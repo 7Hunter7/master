@@ -13,56 +13,71 @@
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
+import { computed } from 'vue'
+
 /**
- * Универсальный компонент иконки на основе mask-image
+ * UniversalIcon — универсальная иконка на основе CSS mask-image.
+ *
  * @example
  * <!-- Обычная иконка с лёгким ховером -->
  * <UniversalIcon icon="/icons/info.svg" :size="20" />
  * <!-- Иконка без ховера -->
  * <UniversalIcon icon="/icons/status.svg" :size="20" :hover-effect="false" />
  * <!-- Кликабельная -->
- * <UniversalIcon icon="/icons/close.svg" :size="20" clickable @click="close" />
- *
- * @prop {String} icon - URL иконки (SVG)
- * @prop {String} color - Цвет иконки (CSS цвет)
- * @prop {Number} size - Размер в px
- * @prop {Boolean} clickable - Кликабельность (ховер-эффект)
- * @prop {Boolean} hoverEffect - Показывать ховер при наведении
- * @prop {String} ariaLabel - ARIA метка
+ * <UniversalIcon icon="/icons/close.svg" clickable @click="close" />
  */
-export default {
-  name: "UniversalIcon",
-  props: {
-    icon: { type: String, required: true },
-    color: { type: String, default: "var(--colorTextPrimary)" },
-    size: { type: [Number, String], default: "var(--iconSizeMedium)" },
-    clickable: { type: Boolean, default: false },
-    hoverEffect: { type: Boolean, default: true },
-    ariaLabel: { type: String, default: "icon" },
+
+type IconSize = number | string
+
+const props = withDefaults(
+  defineProps<{
+    /** URL SVG-иконки */
+    icon: string
+    /** Цвет иконки (любое CSS-значение) */
+    color?: string
+    /** Размер: px (число) или CSS-переменная (строка) */
+    size?: IconSize
+    /** Кликабельность (ховер-эффект + курсор) */
+    clickable?: boolean
+    /** Показывать ховер при наведении */
+    hoverEffect?: boolean
+    /** ARIA-метка */
+    ariaLabel?: string
+  }>(),
+  {
+    color: 'var(--colorTextPrimary)',
+    size: 'var(--iconSizeMedium)',
+    clickable: false,
+    hoverEffect: true,
+    ariaLabel: 'icon',
   },
-  emits: ["click"],
-  computed: {
-    maskStyle() {
-      const sizeValue =
-        typeof this.size === "number" ? `${this.size}px` : this.size;
-      return {
-        mask: `url('${this.icon}') no-repeat center / contain`,
-        "-webkit-mask": `url('${this.icon}') no-repeat center / contain`,
-        width: sizeValue,
-        height: sizeValue,
-        backgroundColor: this.color,
-      };
-    },
-  },
-  methods: {
-    handleClick() {
-      if (this.clickable) {
-        this.$emit("click");
-      }
-    },
-  },
-};
+)
+
+const emit = defineEmits<{
+  (e: 'click'): void
+}>()
+
+const maskStyle = computed<Record<string, string>>(() => {
+  const sizeValue = typeof props.size === 'number' ? `${props.size}px` : props.size
+
+  // Runtime-guard: пустой icon не должен ломать mask-image
+  const safeIcon = props.icon?.trim() || ''
+
+  return {
+    mask: `url('${safeIcon}') no-repeat center / contain`,
+    '-webkit-mask': `url('${safeIcon}') no-repeat center / contain`,
+    width: sizeValue,
+    height: sizeValue,
+    backgroundColor: props.color,
+  }
+})
+
+function handleClick(): void {
+  if (props.clickable) {
+    emit('click')
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -79,16 +94,10 @@ export default {
     &:hover {
       background: var(--colorBackgroundTertiary);
       border-radius: var(--borderRadiusLittle);
-      /*.universal-icon__mask {
-        transform: scale(calc(1 + 0.05 * var(--animEnabled)));
-      }*/
     }
     &:active {
       background: var(--colorBackgroundTertiary);
       border-radius: var(--borderRadiusLittle);
-      /*.universal-icon__mask {
-        transform: scale(calc(1 - 0.05 * var(--animEnabled)));
-      }*/
     }
   }
   // Некликабельная иконка — лёгкий ховер
