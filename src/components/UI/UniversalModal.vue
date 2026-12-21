@@ -1,9 +1,5 @@
 <template>
-  <div
-    v-if="visible"
-    class="modal-overlay flex-center"
-    @click.self="handleOverlayClick"
-  >
+  <div v-if="visible" class="modal-overlay flex-center" @click.self="handleOverlayClick">
     <div
       class="modal-content"
       :class="modalClasses"
@@ -59,262 +55,171 @@
   </div>
 </template>
 
-<script>
-import UniversalButton from "@/components/UI/UniversalButton.vue";
-import UniversalIcon from "@/components/UI/UniversalIcon.vue";
+<script setup lang="ts">
+import { computed, onBeforeUnmount, ref, watch } from 'vue'
+import UniversalButton from '@/components/UI/UniversalButton.vue'
 
 /**
- * Универсальное модальное окно
+ * UniversalModal — универсальное модальное окно.
+ *
  * @example
- * <!-- Базовое использование -->
  * <UniversalModal
  *   :visible="showModal"
  *   title="Заголовок"
  *   @confirm="handleConfirm"
  *   @close="showModal = false"
- * >
- *   <p>Произвольный контент</p>
- * </UniversalModal>
- *
- * <!-- Использование с календарем -->
- * <UniversalModal
- *   :visible="showCalendar"
- *   title="Выберите дату"
- *   :show-actions="false"
- *   :closable="true"
- *   size="sm"
- *   @close="showCalendar = false"
- * >
- *   <UniversalCalendar
- *     :selected-date="selectedDate"
- *     @date-select="handleDateSelect"
- *   />
- * </UniversalModal>
+ * />
  */
-export default {
-  name: "UniversalModal",
-  components: { UniversalButton, UniversalIcon },
 
-  props: {
-    // Основные пропсы
-    visible: {
-      type: Boolean,
-      default: false,
-    },
-    title: {
-      type: String,
-      default: "",
-    },
-    description: {
-      type: String,
-      default: "",
-    },
+type ModalSize = 'sm' | 'md' | 'lg' | 'xl' | 'full'
+type ActionSize = 'sm' | 'md' | 'lg'
 
-    // Внешний вид
-    size: {
-      type: String,
-      default: "md",
-      validator: (value) => ["sm", "md", "lg", "xl", "full"].includes(value),
-    },
-    maxWidth: {
-      type: String,
-      default: "",
-    },
-    height: {
-      type: String,
-      default: "auto",
-    },
-
-    // Поведение
-    closable: {
-      type: Boolean,
-      default: true,
-    },
-    closeOnOverlay: {
-      type: Boolean,
-      default: true,
-    },
-    closeOnEscape: {
-      type: Boolean,
-      default: true,
-    },
-    showHeader: {
-      type: Boolean,
-      default: true,
-    },
-    showActions: {
-      type: Boolean,
-      default: true,
-    },
-    showCancel: {
-      type: Boolean,
-      default: true,
-    },
-
-    // Кнопки действий
-    confirmText: {
-      type: String,
-      default: "Подтвердить",
-    },
-    cancelText: {
-      type: String,
-      default: "Отмена",
-    },
-    closeLabel: {
-      type: String,
-      default: "Закрыть модальное окно",
-    },
-    actionsSize: {
-      type: String,
-      default: "md",
-      validator: (value) => ["sm", "md", "lg"].includes(value),
-    },
-
-    // Состояния
-    isLoading: {
-      type: Boolean,
-      default: false,
-    },
-    isConfirmDisabled: {
-      type: Boolean,
-      default: false,
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-
-    // Стилизация
-    noPadding: {
-      type: Boolean,
-      default: false,
-    },
-    scrollable: {
-      type: Boolean,
-      default: false,
-    },
-    centered: {
-      type: Boolean,
-      default: true,
-    },
+const props = withDefaults(
+  defineProps<{
+    visible?: boolean
+    title?: string
+    description?: string
+    size?: ModalSize
+    maxWidth?: string
+    height?: string
+    closable?: boolean
+    closeOnOverlay?: boolean
+    closeOnEscape?: boolean
+    showHeader?: boolean
+    showActions?: boolean
+    showCancel?: boolean
+    confirmText?: string
+    cancelText?: string
+    closeLabel?: string
+    actionsSize?: ActionSize
+    isLoading?: boolean
+    isConfirmDisabled?: boolean
+    disabled?: boolean
+    noPadding?: boolean
+    scrollable?: boolean
+    centered?: boolean
+  }>(),
+  {
+    visible: false,
+    title: '',
+    description: '',
+    size: 'md',
+    maxWidth: '',
+    height: 'auto',
+    closable: true,
+    closeOnOverlay: true,
+    closeOnEscape: true,
+    showHeader: true,
+    showActions: true,
+    showCancel: true,
+    confirmText: 'Подтвердить',
+    cancelText: 'Отмена',
+    closeLabel: 'Закрыть модальное окно',
+    actionsSize: 'md',
+    isLoading: false,
+    isConfirmDisabled: false,
+    disabled: false,
+    noPadding: false,
+    scrollable: false,
+    centered: true,
   },
+)
 
-  emits: ["confirm", "close", "update:visible"],
-  data() {
-    return {
-      touchStartY: 0,
-    };
+const emit = defineEmits<{
+  (e: 'confirm'): void
+  (e: 'close'): void
+  (e: 'update:visible', value: boolean): void
+}>()
+
+const touchStartY = ref<number>(0)
+
+const modalClasses = computed(() => [
+  `size-${props.size}`,
+  {
+    'no-header': !props.showHeader,
+    'no-actions': !props.showActions,
+    'no-padding': props.noPadding,
+    'is-centered': props.centered,
   },
-  computed: {
-    // Классы модального окна
-    modalClasses() {
-      return [
-        `size-${this.size}`,
-        {
-          "no-header": !this.showHeader,
-          "no-actions": !this.showActions,
-          "no-padding": this.noPadding,
-          "is-centered": this.centered,
-        },
-      ];
-    },
+])
 
-    // Классы тела модального окна
-    bodyClasses() {
-      return {
-        "is-scrollable": this.scrollable,
-        "no-padding": this.noPadding,
-      };
-    },
-  },
+const bodyClasses = computed(() => ({
+  'is-scrollable': props.scrollable,
+  'no-padding': props.noPadding,
+}))
 
-  methods: {
-    // Подтверждение модального окна
-    confirmModal() {
-      if (!this.isConfirmDisabled && !this.isLoading) {
-        this.$emit("confirm");
-      }
-    },
-    // Закрытие модального окна
-    closeModal() {
-      if (this.closable && !this.isLoading) {
-        this.$emit("close");
-        this.$emit("update:visible", false);
-      }
-    },
-    // Обработчик клика по оверлею
-    handleOverlayClick() {
-      if (this.closeOnOverlay && this.closable && !this.isLoading) {
-        this.closeModal();
-      }
-    },
-    // Обработчик клавиш
-    handleKeydown(event) {
-      if (event.key === "Enter" && this.showActions) {
-        this.confirmModal();
-      } else if (
-        event.key === "Escape" &&
-        this.closeOnEscape &&
-        this.closable
-      ) {
-        this.closeModal();
-      }
-    },
-    // Блокировка скролла body
-    lockBodyScroll() {
-      document.body.classList.add("modal-open");
-    },
-    // Разблокировка скролла body
-    unlockBodyScroll() {
-      document.body.classList.remove("modal-open");
-    },
-    handleTouchStart(event) {
-      this.touchStartY = event.touches[0].clientY;
-    },
-    handleTouchMove(event) {
-      if (event.touches[0].clientY - this.touchStartY > 100) {
-        this.closeModal();
-      }
-    },
-  },
+function confirmModal(): void {
+  if (!props.isConfirmDisabled && !props.isLoading) {
+    emit('confirm')
+  }
+}
 
-  watch: {
-    // Отслеживание видимости для управления обработчиками
-    visible(newVal) {
-      if (newVal) {
-        if (this.closeOnEscape) {
-          document.addEventListener("keydown", this.handleKeydown);
-        }
-        this.lockBodyScroll();
+function closeModal(): void {
+  if (props.closable && !props.isLoading) {
+    emit('close')
+    emit('update:visible', false)
+  }
+}
 
-        // Автофокус на первом интерактивном элементе
-        this.$nextTick(() => {
-          const focusable = this.$el?.querySelector(
-            'button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])',
-          );
-          focusable?.focus();
-        });
-      } else {
-        document.removeEventListener("keydown", this.handleKeydown);
-        this.unlockBodyScroll();
-      }
-    },
-  },
+function handleOverlayClick(): void {
+  if (props.closeOnOverlay && props.closable && !props.isLoading) {
+    closeModal()
+  }
+}
 
-  mounted() {
-    if (this.visible) {
-      if (this.closeOnEscape) {
-        document.addEventListener("keydown", this.handleKeydown);
+function handleKeydown(event: KeyboardEvent): void {
+  if (event.key === 'Enter' && props.showActions) {
+    confirmModal()
+  } else if (event.key === 'Escape' && props.closeOnEscape && props.closable) {
+    closeModal()
+  }
+}
+
+function lockBodyScroll(): void {
+  document.body.classList.add('modal-open')
+}
+
+function unlockBodyScroll(): void {
+  document.body.classList.remove('modal-open')
+}
+
+function handleTouchStart(event: TouchEvent): void {
+  touchStartY.value = event.touches[0]?.clientY ?? 0
+}
+
+/**
+ * Закрытие свайпом вниз — только если скролл в самом верху.
+ * Иначе длинный список внутри модалки будет закрывать её при скролле.
+ */
+function handleTouchMove(event: TouchEvent): void {
+  const content = event.currentTarget as HTMLElement | null
+  const atTop = !content || content.scrollTop <= 0
+  const deltaY = (event.touches[0]?.clientY ?? 0) - touchStartY.value
+  if (atTop && deltaY > 100) {
+    closeModal()
+  }
+}
+
+watch(
+  () => props.visible,
+  (isVisible) => {
+    if (isVisible) {
+      if (props.closeOnEscape) {
+        document.addEventListener('keydown', handleKeydown)
       }
-      this.lockBodyScroll();
+      lockBodyScroll()
+    } else {
+      document.removeEventListener('keydown', handleKeydown)
+      unlockBodyScroll()
     }
   },
+  { immediate: true },
+)
 
-  beforeUnmount() {
-    document.removeEventListener("keydown", this.handleKeydown);
-    this.unlockBodyScroll();
-  },
-};
+onBeforeUnmount(() => {
+  document.removeEventListener('keydown', handleKeydown)
+  unlockBodyScroll()
+})
 </script>
 
 <style scoped lang="scss">
@@ -344,7 +249,6 @@ export default {
     animation: modalSlideIn var(--transitionMedium) ease-out;
     border: var(--borderDefault);
     overflow: hidden;
-    // Размеры модального окна
     &.size-sm {
       max-width: 400px;
     }
@@ -361,21 +265,14 @@ export default {
       max-width: 95vw;
       width: 95vw;
     }
-    // Модификаторы
-    &.no-header {
-      .modal-body {
-        padding-top: var(--spacing-xl);
-      }
+    &.no-header .modal-body {
+      padding-top: var(--spacing-xl);
     }
-    &.no-actions {
-      .modal-body {
-        padding-bottom: var(--spacing-xl);
-      }
+    &.no-actions .modal-body {
+      padding-bottom: var(--spacing-xl);
     }
-    &.no-padding {
-      .modal-body {
-        padding: 0;
-      }
+    &.no-padding .modal-body {
+      padding: 0;
     }
     &.is-centered {
       align-self: center;
@@ -432,8 +329,6 @@ export default {
     }
   }
 }
-
-// Адаптивность
 @media (max-width: 768px) {
   .modal-overlay {
     padding: var(--spacing-s);
@@ -484,13 +379,9 @@ export default {
     }
   }
 }
-
-// Темная тема адаптации
-[data-theme="dark"] {
-  .modal-overlay {
-    .modal-content {
-      background: var(--colorBackgroundSecondary);
-    }
+[data-theme='dark'] {
+  .modal-overlay .modal-content {
+    background: var(--colorBackgroundSecondary);
   }
 }
 
