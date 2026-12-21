@@ -1,12 +1,12 @@
 // Project → Room → Point → EstimateItem
+export type Unit = 'м' | 'шт' | 'уп'
 
 export interface Project {
   id: string
   name: string // "Квартира Ивановых"
   createdAt: string
   updatedAt: string
-  rooms: Room[]
-  // В MVP: без планировщика, но room уже есть — на будущее
+  items: EstimateItem[]
 }
 
 export interface Room {
@@ -44,11 +44,26 @@ export interface EstimateItem {
   position: string // "Провод 3*2,5 мм² (на розетки)"
   material: string // "ВВГ-Пнг(А)-LS 3х2,5..."
   quantity: number // 75
-  unit: 'м' | 'шт' | 'уп'
+  unit: Unit
   unitPrice: number // 115
   installPrice: number // 100
   // computed:
   // materialCost = quantity * unitPrice
   // installCost = quantity * installPrice
   // total = materialCost + installCost
+}
+
+export interface CatalogItem {
+  id: string
+  position: string
+  material: string
+  unit: Unit
+  unitPrice: number
+  installPrice: number
+}
+
+export interface EstimateTotals {
+  material: number
+  install: number
+  grand: number
 }
