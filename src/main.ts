@@ -1,6 +1,6 @@
 import { createApp } from 'vue'
 import { createPinia } from 'pinia'
-
+import '../public/scss/style.scss'
 import App from './App.vue'
 import router from './router'
 

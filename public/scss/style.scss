@@ -1,16 +1,10 @@
 // Импорт компонентных стилей
-@use "./animations";
-@use "./pagination";
-@use "./progress-bar";
-@use "./sections";
-@use "./scrollbar" as *;
-@use "./statistics";
-@use "./status-icons";
-@use "./typography";
-@use "./validation";
-@use "./utilities";
-@use "./document-page";
-@use "./tables";
+@use './animations';
+@use './pagination';
+@use './scrollbar' as *;
+@use './typography';
+@use './validation';
+@use './utilities';
 
 // Общие переменные (не зависят от темы)
 :root {
@@ -51,21 +45,13 @@
   /* Размеры и шрифты */
   --fontScale: 1; // Масштаб шрифта (1 = 100%)
 
-  --biggestTitleFontSize: calc(
-    40px * var(--fontScale)
-  ); /* Для больших заголовков (страниц) */
+  --biggestTitleFontSize: calc(40px * var(--fontScale)); /* Для больших заголовков (страниц) */
   --largeTitleFontSize: calc(36px * var(--fontScale)); /* Для крупных блоков*/
-  --bigTitleFontSize: calc(
-    24px * var(--fontScale)
-  ); /* Для заголовков h1, крупных секций) */
+  --bigTitleFontSize: calc(24px * var(--fontScale)); /* Для заголовков h1, крупных секций) */
   --subtitleFontSize: calc(20px * var(--fontScale)); /* Для h2, подзаголовков */
-  --titleFontSize: calc(
-    16px * var(--fontScale)
-  ); /* Для h3, или средних заголовков */
+  --titleFontSize: calc(16px * var(--fontScale)); /* Для h3, или средних заголовков */
   --defaultFontSize: calc(14px * var(--fontScale)); /* Для основного текста */
-  --descriptionFontSize: calc(
-    12px * var(--fontScale)
-  ); /* Для подписей, второстепенного текста */
+  --descriptionFontSize: calc(12px * var(--fontScale)); /* Для подписей, второстепенного текста */
 
   --defaultFontWeight: 400;
   --textFontWeight: 500;
@@ -137,7 +123,7 @@
 
 /* Светлая тема по умолчанию */
 :root,
-[data-theme="light"] {
+[data-theme='light'] {
   /* Текст */
   --colorTextPrimary: #1a1a1a;
   --colorTextSecondary: #4a5568;
@@ -170,15 +156,13 @@
   --borderAccent: 2px solid var(--colorPrimary);
 
   /* Тени */
-  --boxShadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
   --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
-  --boxShadowStrong:
-    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+  --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
 }
 
 /* Темная тема */
-[data-theme="dark"] {
+[data-theme='dark'] {
   /* Текст */
   --colorTextPrimary: #f7fafc;
   --colorTextSecondary: #e2e8f0;
@@ -202,16 +186,14 @@
   --borderInputActive: 1px solid var(--colorPrimary);
 
   /* Тени */
-  --boxShadow:
-    0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
   --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-  --boxShadowStrong:
-    0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
 }
 
 /* Автоматическая тема (системная) */
 @media (prefers-color-scheme: dark) {
-  :root:not([data-theme]):not([data-theme="light"]) {
+  :root:not([data-theme]):not([data-theme='light']) {
     /* Текст */
     --colorTextPrimary: #f7fafc;
     --colorTextSecondary: #e2e8f0;
@@ -235,11 +217,9 @@
     --borderInputActive: 1px solid var(--colorPrimary);
 
     /* Тени */
-    --boxShadow:
-      0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --boxShadow: 0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
     --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
-    --boxShadowStrong:
-      0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+    --boxShadowStrong: 0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
   }
 }
 
