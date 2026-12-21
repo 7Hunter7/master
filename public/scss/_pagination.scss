@@ -85,7 +85,7 @@
 .pagination-btn {
   /* Скрываем текст на мобильных */
   @media (max-width: 480px) {
-    :deep(.btn-text) {
+    .btn-text {
       display: none;
     }
     /* Увеличиваем область клика для иконок */

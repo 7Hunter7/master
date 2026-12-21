@@ -126,7 +126,7 @@ function toggle(): void {
     color: var(--colorTextSecondary);
     line-height: 1.5;
     margin: 0;
-    :deep(a) {
+    a {
       color: var(--colorPrimary);
       text-decoration: underline;
       font-weight: var(--textFontWeight);
