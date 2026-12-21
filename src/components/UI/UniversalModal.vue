@@ -248,7 +248,14 @@ onBeforeUnmount(() => {
     flex-direction: column;
     animation: modalSlideIn var(--transitionMedium) ease-out;
     border: var(--borderDefault);
-    overflow: hidden;
+    overflow: visible;
+    /* Скруглённые углы сохраняются через border-radius на header/actions */
+    .modal-header {
+      border-radius: var(--borderRadiusDefault) var(--borderRadiusDefault) 0 0;
+    }
+    .modal-actions {
+      border-radius: 0 0 var(--borderRadiusDefault) var(--borderRadiusDefault);
+    }
     &.size-sm {
       max-width: 400px;
     }
@@ -299,6 +306,8 @@ onBeforeUnmount(() => {
     flex: 1;
     display: flex;
     flex-direction: column;
+    max-height: calc(90vh - 200px);
+    overflow-y: auto;
     &.is-scrollable {
       overflow-y: auto;
     }
