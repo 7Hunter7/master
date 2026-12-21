@@ -26,64 +26,43 @@
   </div>
 </template>
 
-<script>
-import UniversalIcon from "@/components/UI/UniversalIcon.vue";
-import UniversalButton from "@/components/UI/UniversalButton.vue";
+<script setup lang="ts">
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
+import UniversalButton from '@/components/UI/UniversalButton.vue'
 
 /**
- * Универсальный компонент отображения ошибки
+ * UniversalErrorState — универсальное состояние ошибки.
+ *
  * @example
- *
- * С кнопкой по умолчанию:
  * <UniversalErrorState
- *  title="Ошибка загрузки"
- *  :message="error"
- *  @retry="refreshStats"
+ *   title="Ошибка загрузки"
+ *   :message="error"
+ *   @retry="refresh"
  * />
- *
- * Без кнопки:
- * <UniversalErrorState
- *  title="Ошибка"
- *  :message="error"
- *  :show-retry="false"
- * />
- *
- * С кастомной кнопкой:
- * <UniversalErrorState
- *  title="Ошибка"
- *  :message="error"
- *  :show-retry="false"
- * >
- *  <template #actions>
- *    <UniversalButton variant="primary" @click="customRetry">
- *      Свой вариант
- *    </UniversalButton>
- *  </template>
- * </UniversalErrorState>
- *
- * @prop {String} icon - URL иконки
- * @prop {String} title - Заголовок
- * @prop {String} message - Сообщение об ошибке
- * @prop {Number|String} iconSize - Размер иконки
- * @prop {Boolean} showRetry - Показывать кнопку повтора
- * @prop {String} retryText - Текст кнопки повтора
  */
-export default {
-  name: "UniversalErrorState",
-  components: {
-    UniversalIcon,
-    UniversalButton,
+
+const props = withDefaults(
+  defineProps<{
+    icon?: string
+    title?: string
+    message?: string
+    iconSize?: number | string
+    showRetry?: boolean
+    retryText?: string
+  }>(),
+  {
+    icon: '/icons/error.svg',
+    title: 'Ошибка',
+    message: '',
+    iconSize: 'var(--iconSizeLarge)',
+    showRetry: true,
+    retryText: 'Повторить',
   },
-  props: {
-    icon: { type: String, default: "/icons/error.svg" },
-    title: { type: String, default: "Ошибка" },
-    message: { type: String, default: "" },
-    iconSize: { type: [Number, String], default: "var(--iconSizeLarge)" },
-    showRetry: { type: Boolean, default: true },
-    retryText: { type: String, default: "Повторить" },
-  },
-  emits: ["retry"],
-};
+)
+
+defineEmits<{
+  (e: 'retry'): void
+}>()
 </script>
 
 <style lang="scss" scoped>
