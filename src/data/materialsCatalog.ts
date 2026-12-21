@@ -1,12 +1,5 @@
 // Справочник материалов
-export interface CatalogItem {
-  id: string
-  position: string
-  material: string
-  unit: 'м' | 'шт' | 'уп'
-  unitPrice: number
-  installPrice: number
-}
+import type { CatalogItem } from '@/types/estimate'
 
 export const materialsCatalog: CatalogItem[] = [
   {
@@ -33,5 +26,116 @@ export const materialsCatalog: CatalogItem[] = [
     unitPrice: 28,
     installPrice: 0,
   },
-  // ... остальные позиции из Excel
+  {
+    id: 'junction-box',
+    position: 'Распред. коробка (под каб.канал)',
+    material: 'Коробка универсальная о/у белая для каб канала 75х75х30 без клем. ПР 40-0450',
+    unit: 'шт',
+    unitPrice: 52,
+    installPrice: 850,
+  },
+  {
+    id: 'socket-triple',
+    position: 'Розетка тройная',
+    material: 'Розетка тройная О/У с з/к, без шт.16А 250B, белый, Россия ЭТЮД PA16-011B',
+    unit: 'шт',
+    unitPrice: 415,
+    installPrice: 850,
+  },
+  {
+    id: 'socket-double',
+    position: 'Розетка двойная (для ванной и под сигнализацию)',
+    material: 'Розетка двойная О/У с з/к, без шт. 16А 250B, белый, Россия ЭТЮД PA16-007B',
+    unit: 'шт',
+    unitPrice: 278,
+    installPrice: 850,
+  },
+  {
+    id: 'switch-3',
+    position: 'Выключатель 3кл. (белый)',
+    material: 'Выключатель 3кл о/п Makel белый (451А5)',
+    unit: 'шт',
+    unitPrice: 262,
+    installPrice: 850,
+  },
+  {
+    id: 'switch-1',
+    position: 'Выключатель 1кл. для кухни',
+    material: 'Выключатель 1кл. О/У 10А, БЕЛЫЙ, Россия ЭТЮД',
+    unit: 'шт',
+    unitPrice: 161,
+    installPrice: 850,
+  },
+  {
+    id: 'switch-pass',
+    position: 'Выключатель 1кл. проходной',
+    material: 'Выключатель 1-кл. ОП проходной 10А белый',
+    unit: 'шт',
+    unitPrice: 300,
+    installPrice: 850,
+  },
+  {
+    id: 'socket-lamp',
+    position: 'Патрон для освещения',
+    material: 'Патрон Е14 с кольцом карболит черный TDM',
+    unit: 'шт',
+    unitPrice: 46,
+    installPrice: 850,
+  },
+  {
+    id: 'wago-2',
+    position: 'Зажим Wago 2 конт.',
+    material: 'Клемма WAGO (222-412) 2-х проводная (50шт)',
+    unit: 'шт',
+    unitPrice: 39,
+    installPrice: 0,
+  },
+  {
+    id: 'wago-3',
+    position: 'Зажим Wago 3 конт.',
+    material: 'Клемма WAGO (222-413) 3-х проводная (50шт)',
+    unit: 'шт',
+    unitPrice: 67,
+    installPrice: 0,
+  },
+  {
+    id: 'wago-5',
+    position: 'Зажим Wago 5 конт.',
+    material: 'Клемма WAGO (222-415) 5-ти проводная (40шт)',
+    unit: 'шт',
+    unitPrice: 84,
+    installPrice: 0,
+  },
+  {
+    id: 'screw-channel',
+    position: 'Саморез — крепёж каб.каналов/распред. коробок (уп.)',
+    material: 'Саморез с прессшайбой острый, бел.цинк, МетизМаркет 4,2*16 50шт',
+    unit: 'уп',
+    unitPrice: 52,
+    installPrice: 0,
+  },
+  {
+    id: 'screw-socket',
+    position: 'Саморез — крепёж розеток/выключателей/клипс (уп.)',
+    material: 'Саморез по дереву острый 3,5*35 50 шт МетизМаркет',
+    unit: 'уп',
+    unitPrice: 52,
+    installPrice: 0,
+  },
+  {
+    id: 'breaker-10a',
+    position: 'Автоматический выключатель 10А (ванная, веранда)',
+    material: 'Выключатель автоматический ВА47-29 1Р 10А 4,5кА х-ка С ИЭК',
+    unit: 'шт',
+    unitPrice: 178,
+    installPrice: 0,
+  },
+  {
+    id: 'breaker-16a',
+    position: 'Автоматический выключатель 16А (кухня, гостиная, прихожая, 2 этаж)',
+    material: 'Выключатель автоматический ВА47-29 1Р 16А 4,5кА х-ка С ИЭК',
+    unit: 'шт',
+    unitPrice: 153,
+    installPrice: 0,
+  },
 ]
