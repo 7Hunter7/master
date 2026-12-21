@@ -11,10 +11,11 @@
       @keydown.space.prevent="toggle"
       @keydown.enter.prevent="toggle"
     >
-      <IconComponent
+      <UniversalIcon
         :icon="state ? '/icons/check.svg' : '/icons/checkbox_unchecked.svg'"
-        :color="'var(--colorPrimary)'"
+        color="var(--colorPrimary)"
         :size="iconSize"
+        :hover-effect="false"
       />
       <div class="checkbox__content">
         <slot>
@@ -25,104 +26,65 @@
   </div>
 </template>
 
-<script>
-import IconComponent from "@/components/UI/UniversalIcon.vue";
+<script setup lang="ts">
+import { computed } from 'vue'
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
 
 /**
- * UniversalCheckBox — универсальный компонент чекбокса.
- *
- * Используется для:
- * - согласия с условиями (обработка ПДн, пользовательское соглашение);
- * - выбора опций в формах;
- * - фильтров и настроек.
- *
- * Поддерживает:
- * - v-model через `state` + `update:state`;
- * - кастомный контент через слот (например, ссылку на политику);
- * - размеры: large, medium, small;
- * - состояния: active, disabled;
- * - растяжение по родителю (`stretched`).
+ * UniversalCheckBox — универсальный чекбокс.
  *
  * @example
- * <!-- Простой чекбокс -->
- * <UniversalCheckBox
- *   v-model:state="agreed"
- *   label="Я согласен с условиями"
- * />
+ * <UniversalCheckBox v-model:state="agreed" label="Я согласен" />
  *
  * @example
- * <!-- Чекбокс со ссылкой на политику -->
- * <UniversalCheckBox
- *   v-model:state="agreementAccepted"
- *   size="medium"
- *   stretched
- * >
- *   <p class="checkbox-label">
- *     Я согласен на обработку персональных данных
- *     в соответствии с
- *     <a href="/privacy" target="_blank" rel="noopener">
- *       Политикой обработки персональных данных
- *     </a>
- *   </p>
+ * <UniversalCheckBox v-model:state="agreed" size="medium" stretched>
+ *   <p class="checkbox-label">Я согласен на обработку ПДн</p>
  * </UniversalCheckBox>
  */
-export default {
-  name: "UniversalCheckBox",
-  components: { IconComponent },
 
-  /**
-   * @property {Boolean} state — Текущее состояние чекбокса (true — отмечен).
-   * @property {String} label — Текст чекбокса (если не используется слот).
-   * @property {String} size — Размер: 'large' | 'medium' | 'small'. По умолчанию 'medium'.
-   * @property {Boolean} disabled — Отключает чекбокс (некликабельный, opacity 0.5).
-   * @property {Boolean} stretched — Растягивает чекбокс по ширине родителя.
-   * @property {Boolean} required — Помечает чекбокс как обязательный (визуально).
-   */
-  props: {
-    state: { type: Boolean, default: false },
-    label: { type: String, default: "" },
-    size: { type: String, default: "medium" },
-    disabled: { type: Boolean, default: false },
-    stretched: { type: Boolean, default: false },
-    required: { type: Boolean, default: false },
+type CheckboxSize = 'large' | 'medium' | 'small'
+
+const props = withDefaults(
+  defineProps<{
+    state?: boolean
+    label?: string
+    size?: CheckboxSize
+    disabled?: boolean
+    stretched?: boolean
+    required?: boolean
+  }>(),
+  {
+    state: false,
+    label: '',
+    size: 'medium',
+    disabled: false,
+    stretched: false,
+    required: false,
   },
+)
 
-  /**
-   * @event update:state — Обновление состояния чекбокса (для v-model).
-   * @event change — Событие изменения состояния (альтернатива update:state).
-   */
-  emits: ["update:state", "change"],
+const emit = defineEmits<{
+  (e: 'update:state', value: boolean): void
+  (e: 'change', value: boolean): void
+}>()
 
-  computed: {
-    /**
-     * @returns {String} CSS-класс размера (checkbox--large | checkbox--medium | checkbox--small).
-     */
-    sizeClass() {
-      return `checkbox--${this.size}`;
-    },
+const sizeClass = computed<string>(() => `checkbox--${props.size}`)
 
-    /**
-     * @returns {Number} Размер иконки в пикселях (16 | 20 | 24).
-     */
-    iconSize() {
-      return { large: 24, medium: 20, small: 16 }[this.size] || 20;
-    },
-  },
+const iconSize = computed<number>(() => {
+  const map: Record<CheckboxSize, number> = {
+    large: 24,
+    medium: 20,
+    small: 16,
+  }
+  return map[props.size]
+})
 
-  methods: {
-    /**
-     * Переключает состояние чекбокса.
-     * Игнорируется, если `disabled = true`.
-     * Эмитит `update:state` и `change`.
-     */
-    toggle() {
-      if (this.disabled) return;
-      const newState = !this.state;
-      this.$emit("update:state", newState);
-      this.$emit("change", newState);
-    },
-  },
-};
+function toggle(): void {
+  if (props.disabled) return
+  const next = !props.state
+  emit('update:state', next)
+  emit('change', next)
+}
 </script>
 
 <style lang="scss" scoped>
