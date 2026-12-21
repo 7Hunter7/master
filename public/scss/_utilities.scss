@@ -1,0 +1,71 @@
+/* ============= ЦЕНТРИРОВАНИЕ ЭЛЕМЕНТОВ ============= */
+
+/* Абсолютное центрирование */
+.absolute-center {
+  position: absolute;
+  top: 50%;
+  left: 50%;
+  transform: translate(-50%, -50%);
+}
+.absolute-center-x {
+  position: absolute;
+  left: 50%;
+  transform: translateX(-50%);
+}
+.absolute-center-y {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+}
+
+/* Flex центрирование */
+.flex-center {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.flex-center-column {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+}
+.flex-center-row {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-direction: row;
+}
+
+/* ============= ОВЕРЛЕЙ ЗАГРУЗКИ СТРАНИЦЫ ============= */
+.page-loader {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  z-index: var(--z-modal);
+}
+
+/* ============= ГРАДИЕНТНЫЙ ТЕКСТ ============= */
+.text-gradient {
+  background: var(--gradientPrimary);
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+  background-clip: text;
+}
+.bg-gradient {
+  background: var(--gradientPrimary);
+}
+
+/* Обрезание текста */
+.text-truncate {
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+/* Перенос слов */
+.text-wrap {
+  white-space: normal;
+  word-wrap: break-word;
+}

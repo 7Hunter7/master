@@ -1,0 +1,38 @@
+/* Validation Styles */
+.email-validation-details {
+  margin-top: 8px;
+  padding: 12px;
+  background: rgba(229, 62, 62, 0.05);
+  border-radius: var(--borderRadiusSmall);
+  border-left: 3px solid var(--colorError);
+  animation: slideDown 0.3s ease;
+}
+.validation-errors {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+}
+.validation-error {
+  display: flex;
+  align-items: flex-start;
+  gap: 8px;
+  font-size: var(--descriptionFontSize);
+  color: var(--colorTextRed);
+  line-height: 1.4;
+}
+.error-icon {
+  flex-shrink: 0;
+  width: var(--iconSizeSmall);
+  height: var(--iconSizeSmall);
+  border-radius: 50%;
+  background: var(--colorError);
+  color: var(--colorWhite);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: var(--descriptionFontSize);
+  font-weight: bold;
+}
+.error-text {
+  flex: 1;
+}

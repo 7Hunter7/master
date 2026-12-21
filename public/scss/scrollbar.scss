@@ -1,0 +1,190 @@
+/* Кастомный скроллбар для всего приложения */
+::-webkit-scrollbar {
+  width: 12px; /* Ширина вертикального скроллбара */
+  height: 12px; /* Высота горизонтального скроллбара */
+}
+
+::-webkit-scrollbar-track {
+  background: var(--colorBackgroundSecondary);
+  border-radius: var(--borderRadiusLarge);
+  margin: 4px;
+}
+
+::-webkit-scrollbar-thumb {
+  background: var(--colorBackgroundTertiary);
+  border-radius: var(--borderRadiusLarge);
+  border: 2px solid var(--colorBackgroundSecondary);
+  transition: var(--transitionAll);
+  &:hover {
+    background: var(--gradientPrimary);
+  }
+  &:active {
+    background: var(--colorPrimary);
+  }
+}
+
+::-webkit-scrollbar-thumb:vertical {
+  min-height: 40px;
+}
+::-webkit-scrollbar-thumb:horizontal {
+  min-width: 40px;
+}
+::-webkit-scrollbar-corner {
+  background: var(--colorBackgroundSecondary);
+}
+/* Для Firefox */
+* {
+  scrollbar-width: thin;
+  scrollbar-color: var(--colorBackgroundTertiary)
+    var(--colorBackgroundSecondary);
+}
+
+/* Специфичные стили для разных элементов */
+/* Скроллбар для модальных окон */
+.modal-content {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--colorBackgroundTertiary);
+    border-radius: var(--borderRadiusSmall);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--colorTextTertiary);
+    border: 1px solid var(--colorBackgroundTertiary);
+    border-radius: var(--borderRadiusSmall);
+    &:hover {
+      background: var(--colorPrimary);
+    }
+  }
+}
+
+/* Скроллбар для сайдбаров и навигации */
+.universal-navigation {
+  &::-webkit-scrollbar {
+    width: 6px;
+  }
+  &::-webkit-scrollbar-track {
+    background: transparent;
+  }
+  &::-webkit-scrollbar-thumb {
+    background: rgba(var(--colorTextTertiary-rgb), 0.3);
+    border: none;
+    border-radius: var(--borderRadiusLittle);
+    &:hover {
+      background: rgba(var(--colorTextTertiary-rgb), 0.5);
+    }
+  }
+}
+
+/* Скроллбар для таблиц */
+.history-table-container,
+.table-container {
+  &::-webkit-scrollbar {
+    height: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--colorBackgroundSecondary);
+    border-radius: var(--borderRadiusSmall);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--colorBackgroundTertiary);
+    border-radius: var(--borderRadiusSmall);
+    &:hover {
+      background: var(--colorTextTertiary);
+    }
+  }
+}
+
+/* Скроллбар для текстовых областей */
+textarea,
+.textarea-field {
+  &::-webkit-scrollbar {
+    width: 8px;
+  }
+  &::-webkit-scrollbar-track {
+    background: var(--colorBackgroundSecondary);
+    border-radius: var(--borderRadiusSmall);
+  }
+  &::-webkit-scrollbar-thumb {
+    background: var(--colorBackgroundTertiary);
+    border-radius: var(--borderRadiusSmall);
+    &:hover {
+      background: var(--colorTextTertiary);
+    }
+  }
+}
+/* Плавный скролл для всех элементов */
+html {
+  scroll-behavior: smooth;
+}
+
+/* Улучшенный скролл для мобильных устройств */
+@media (max-width: 768px) {
+  ::-webkit-scrollbar {
+    width: 6px;
+    height: 6px;
+  }
+  ::-webkit-scrollbar-thumb {
+    border-width: 1px;
+  }
+  /* Убираем кастомный скроллбар на очень маленьких экранах */
+  @media (max-width: 480px) {
+    ::-webkit-scrollbar {
+      width: 4px;
+    }
+  }
+}
+
+/* Темная тема адаптация для скроллбара */
+[data-theme="dark"] {
+  ::-webkit-scrollbar-track {
+    background: var(--colorBackgroundTertiary);
+  }
+  ::-webkit-scrollbar-thumb {
+    background: var(--colorTextTertiary);
+    &:hover {
+      background: var(--colorPrimary);
+    }
+  }
+  /* Firefox в темной теме */
+  * {
+    scrollbar-color: var(--colorTextTertiary) var(--colorBackgroundTertiary);
+  }
+
+  .modal-content {
+    &::-webkit-scrollbar-track {
+      background: var(--colorBackgroundSecondary);
+    }
+    &::-webkit-scrollbar-thumb {
+      background: var(--colorTextSecondary);
+      &:hover {
+        background: var(--colorPrimary);
+      }
+    }
+  }
+}
+/* Анимация появления скроллбара */
+::-webkit-scrollbar-thumb {
+  animation: scaleUp var(--animDuration) ease-out;
+}
+
+/* Отключение стандартного скроллбара для IE и Edge */
+@supports (-ms-overflow-style: none) {
+  * {
+    -ms-overflow-style: none;
+  }
+}
+
+/* Поддержка для Safari и новых версий Chrome */
+@supports (scrollbar-width: thin) {
+  * {
+    scrollbar-width: thin;
+    scrollbar-color: var(--colorBackgroundTertiary)
+      var(--colorBackgroundSecondary);
+  }
+  .modal-content {
+    scrollbar-width: thin;
+    scrollbar-color: var(--colorTextTertiary) var(--colorBackgroundTertiary);
+  }
+}

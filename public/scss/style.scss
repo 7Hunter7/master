@@ -1,0 +1,391 @@
+// Импорт компонентных стилей
+@use "./animations";
+@use "./pagination";
+@use "./progress-bar";
+@use "./sections";
+@use "./scrollbar" as *;
+@use "./statistics";
+@use "./status-icons";
+@use "./typography";
+@use "./validation";
+@use "./utilities";
+@use "./document-page";
+@use "./tables";
+
+// Общие переменные (не зависят от темы)
+:root {
+  /* Базовые цвета (одинаковые для всех тем) */
+  --colorPrimary: #667eea;
+  --colorPrimaryDark: #764ba2;
+  --colorSecondary: #f093fb;
+  --colorAccent: #ff6b6b;
+
+  --colorSuccess: #139650;
+  --colorWarning: #ed8936;
+  --colorDanger: #f56565;
+  --colorError: #e22e22;
+  --colorInfo: #4299e1;
+  --colorWhite: #fff;
+
+  /* Градиенты */
+  --gradientPrimary: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+  --gradientSecondary: linear-gradient(135deg, #f093fb 0%, #f5576c 100%);
+  --gradientAccent: linear-gradient(135deg, #4facfe 0%, #00f2fe 100%);
+  --gradientStock: linear-gradient(135deg, #4299e1 0%, #3182ce 100%);
+
+  --gradientSuccess: linear-gradient(135deg, #48bb78 0%, #38a169 100%);
+  --gradientWarning: linear-gradient(135deg, #ed8936 0%, #dd6b20 100%);
+  --gradientError: linear-gradient(135deg, #f56565 0%, #e53e3e 100%);
+
+  /* RGB значения для прозрачности */
+  --colorPrimary-rgb: 102, 126, 234;
+  --colorSecondary-rgb: 240, 147, 251;
+  --colorTextTertiary-rgb: 113, 128, 150;
+  --colorWhite-rgb: 255, 255, 255;
+  --colorError-rgb: 226, 46, 34;
+  --colorSuccess-rgb: 19, 150, 80;
+  --colorWarning-rgb: 237, 137, 54;
+
+  --colorSpinner: var(--colorPrimary);
+
+  /* Размеры и шрифты */
+  --fontScale: 1; // Масштаб шрифта (1 = 100%)
+
+  --biggestTitleFontSize: calc(
+    40px * var(--fontScale)
+  ); /* Для больших заголовков (страниц) */
+  --largeTitleFontSize: calc(36px * var(--fontScale)); /* Для крупных блоков*/
+  --bigTitleFontSize: calc(
+    24px * var(--fontScale)
+  ); /* Для заголовков h1, крупных секций) */
+  --subtitleFontSize: calc(20px * var(--fontScale)); /* Для h2, подзаголовков */
+  --titleFontSize: calc(
+    16px * var(--fontScale)
+  ); /* Для h3, или средних заголовков */
+  --defaultFontSize: calc(14px * var(--fontScale)); /* Для основного текста */
+  --descriptionFontSize: calc(
+    12px * var(--fontScale)
+  ); /* Для подписей, второстепенного текста */
+
+  --defaultFontWeight: 400;
+  --textFontWeight: 500;
+  --titleFontWeight: 600;
+
+  /* Отступы */
+  --spacing-xxxs: 4px;
+  --spacing-xxs: 6px;
+  --spacing-xs: 8px;
+  --spacing-s: 12px;
+  --spacing-m: 16px;
+  --spacing-l: 20px;
+  --spacing-xl: 24px;
+  --spacing-xxl: 30px;
+  --spacing-xxxl: 40px;
+
+  /* Размеры иконок */
+  --iconSizeSmall: 16px;
+  --iconSizeDefault: 20px;
+  --iconSizeMedium: 24px;
+  --iconSizeBig: 28px;
+  --iconSizeLarge: 36px;
+
+  /* Размеры */
+  --containerMaxWidth: 1200px;
+  --maxMenuHeight: 65px;
+  @media (max-width: 768px) {
+    --maxMenuHeight: 50px;
+  }
+  --pageHeight: calc(100vh - var(--maxMenuHeight));
+
+  --minWidth: 300px;
+  --minHeight: 200px;
+  --minButtonWidth: 60px;
+  --minHeightNav: 100px;
+  --minHeightHeader: 100px;
+
+  /* Радиусы */
+  --borderRadiusLittle: 8px;
+  --borderRadiusSmall: 10px;
+  --borderRadiusDefault: 20px;
+  --borderRadiusLarge: 30px;
+
+  /* Переходы */
+  --animEnabled: 1; // Управляется из настроек (1 = вкл, 0 = выкл)
+  --animDuration: 0.3s; // Управляется из настроек (0s = выкл)
+  --animDurationSlow: 0.5s; // Медленные анимации
+  --animDurationFast: 0.15s; // Быстрые анимации
+
+  --transitionBoxShadow: box-shadow var(--animDuration) ease-in-out;
+  --transitionBackground: background-color var(--animDuration) ease-in-out;
+  --transitionOpacity: opacity var(--animDuration) ease-in-out;
+  --transitionBorder: border var(--animDuration) ease-in-out;
+  --transitionColor: color var(--animDuration) ease-in-out;
+  --transitionTransform: transform var(--animDurationFast) ease;
+  --transitionTransformSlowly: transform var(--animDuration) ease-in-out;
+  --transitionAll: all var(--animDuration) ease-in-out;
+  --transitionFast: var(--animDurationFast);
+  --transitionMedium: var(--animDuration);
+  --transitionSlow: var(--animDurationSlow);
+
+  --z-base: 1;
+  --z-header: 10;
+  --z-modal: 100;
+  --z-nav: 500;
+  --z-banner: 1000;
+  --z-max: 9999;
+}
+
+/* Светлая тема по умолчанию */
+:root,
+[data-theme="light"] {
+  /* Текст */
+  --colorTextPrimary: #1a1a1a;
+  --colorTextSecondary: #4a5568;
+  --colorTextTertiary: #718096;
+  --colorTextContrast: #ffffff;
+  --colorBorderDefault: #e2e8f0;
+  --colorBorderInput: #cbd5e0;
+  --colorTextGreen: #139650;
+  --colorTextOrange: #ff9800;
+  --colorTextRed: #e22e22;
+  --colorBackgroundPrimary-rgb: 255, 255, 255;
+  --colorBackgroundSecondary-rgb: 247, 250, 252;
+  --colorBackgroundTertiary-rgb: 237, 242, 247;
+
+  /* Фон */
+  --colorBackgroundPrimary: #ffffff;
+  --colorBackgroundSecondary: #f7fafc;
+  --colorBackgroundTertiary: #edf2f7;
+  --colorBackgroundModal: rgba(90, 94, 100, 0.9);
+
+  /* Акцентные цвета */
+  --colorBackgroundAccent: var(--colorPrimary);
+  --colorBackgroundAccentHover: #5a67d8;
+  --colorBackgroundAccentActive: #4c51bf;
+
+  /* Границы */
+  --borderDefault: 1px solid #e2e8f0;
+  --borderInput: 1px solid #cbd5e0;
+  --borderInputActive: 1px solid var(--colorPrimary);
+  --borderAccent: 2px solid var(--colorPrimary);
+
+  /* Тени */
+  --boxShadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.1), 0 2px 4px -1px rgba(0, 0, 0, 0.06);
+  --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.05);
+  --boxShadowStrong:
+    0 20px 25px -5px rgba(0, 0, 0, 0.1), 0 10px 10px -5px rgba(0, 0, 0, 0.04);
+}
+
+/* Темная тема */
+[data-theme="dark"] {
+  /* Текст */
+  --colorTextPrimary: #f7fafc;
+  --colorTextSecondary: #e2e8f0;
+  --colorTextTertiary: #a0aec0;
+  --colorTextContrast: #1a202c;
+  --colorBorderDefault: #4a5568;
+  --colorBorderInput: #718096;
+  --colorBackgroundPrimary-rgb: 26, 32, 44;
+  --colorBackgroundSecondary-rgb: 45, 55, 72;
+  --colorBackgroundTertiary-rgb: 74, 85, 104;
+
+  /* Фон */
+  --colorBackgroundPrimary: #1a202c;
+  --colorBackgroundSecondary: #2d3748;
+  --colorBackgroundTertiary: #4a5568;
+  --colorBackgroundModal: rgba(26, 32, 44, 0.95);
+
+  /* Границы */
+  --borderDefault: 1px solid #4a5568;
+  --borderInput: 1px solid #718096;
+  --borderInputActive: 1px solid var(--colorPrimary);
+
+  /* Тени */
+  --boxShadow:
+    0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+  --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+  --boxShadowStrong:
+    0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+}
+
+/* Автоматическая тема (системная) */
+@media (prefers-color-scheme: dark) {
+  :root:not([data-theme]):not([data-theme="light"]) {
+    /* Текст */
+    --colorTextPrimary: #f7fafc;
+    --colorTextSecondary: #e2e8f0;
+    --colorTextTertiary: #a0aec0;
+    --colorTextContrast: #1a202c;
+    --colorBorderDefault: #4a5568;
+    --colorBorderInput: #718096;
+    --colorBackgroundPrimary-rgb: 26, 32, 44;
+    --colorBackgroundSecondary-rgb: 45, 55, 72;
+    --colorBackgroundTertiary-rgb: 74, 85, 104;
+
+    /* Фон */
+    --colorBackgroundPrimary: #1a202c;
+    --colorBackgroundSecondary: #2d3748;
+    --colorBackgroundTertiary: #4a5568;
+    --colorBackgroundModal: rgba(26, 32, 44, 0.95);
+
+    /* Границы */
+    --borderDefault: 1px solid #4a5568;
+    --borderInput: 1px solid #718096;
+    --borderInputActive: 1px solid var(--colorPrimary);
+
+    /* Тени */
+    --boxShadow:
+      0 4px 6px -1px rgba(0, 0, 0, 0.3), 0 2px 4px -1px rgba(0, 0, 0, 0.2);
+    --boxShadowLite: 0 2px 4px 0 rgba(0, 0, 0, 0.2);
+    --boxShadowStrong:
+      0 20px 25px -5px rgba(0, 0, 0, 0.3), 0 10px 10px -5px rgba(0, 0, 0, 0.2);
+  }
+}
+
+/* Универсальное правило для всех контейнеров */
+* {
+  margin: 0;
+  padding: 0;
+}
+*,
+*::before,
+*::after {
+  box-sizing: border-box;
+}
+body {
+  width: 100vw;
+  z-index: var(--z-base);
+  scroll-behavior: smooth;
+  -webkit-overflow-scrolling: touch;
+  transition:
+    background-color var(--animDuration) ease,
+    color var(--animDuration) ease;
+}
+
+/* Глобальные стили для общих элементов */
+
+/* Кнопки */
+.btn-primary {
+  background: var(--gradientPrimary);
+  color: var(--colorTextContrast);
+  border: none;
+  padding: var(--spacing-s) var(--spacing-l);
+  border-radius: var(--borderRadiusSmall);
+  font-weight: var(--textFontWeight);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  &:hover {
+    transform: translateY(calc(-2px * var(--animEnabled)));
+    box-shadow: var(--boxShadowStrong);
+  }
+  &:active {
+    transform: translateY(0);
+  }
+}
+.btn-secondary {
+  background: transparent;
+  color: var(--colorBackgroundAccent);
+  border: var(--borderAccent);
+  padding: var(--spacing-s) var(--spacing-l);
+  border-radius: var(--borderRadiusSmall);
+  font-weight: var(--textFontWeight);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  &:hover {
+    background: var(--colorBackgroundAccent);
+    color: var(--colorTextContrast);
+  }
+}
+
+/* Карточки */
+.card {
+  background: var(--colorBackgroundPrimary);
+  border-radius: var(--borderRadiusDefault);
+  box-shadow: var(--boxShadow);
+  border: var(--borderDefault);
+  transition: var(--transitionAll);
+  &:hover {
+    box-shadow: var(--boxShadowStrong);
+  }
+}
+
+/* Ссылки */
+a {
+  color: var(--colorPrimary);
+  text-decoration: none;
+  transition: var(--transitionColor);
+  &:hover {
+    color: var(--colorPrimaryDark);
+  }
+}
+
+.fade-in {
+  animation: slideUp var(--animDuration) ease-out;
+}
+
+/* Спиннер */
+.spinner {
+  width: 40px;
+  height: 40px;
+  border: 4px solid var(--colorBackgroundSecondary);
+  border-top: 4px solid var(--colorSpinner);
+  border-radius: 50%;
+  animation: spin 1s linear infinite;
+  margin: 0 auto;
+}
+
+/* Модальные окна */
+.modal-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100vw;
+  height: 100vh;
+  background: var(--colorBackgroundModal);
+  display: flex;
+  justify-content: center;
+  align-items: center;
+  z-index: var(--z-modal);
+  backdrop-filter: blur(4px);
+}
+.modal-content {
+  background: var(--colorBackgroundPrimary);
+  border-radius: var(--borderRadiusDefault);
+  box-shadow: var(--boxShadowStrong);
+  border: var(--borderDefault);
+  animation: modalSlideIn 0.3s ease-out;
+}
+/* Утилитарные классы для модальных окон */
+.modal-sm {
+  max-width: 400px;
+  width: 90%;
+}
+.modal-md {
+  max-width: 480px;
+  width: 90%;
+}
+.modal-lg {
+  max-width: 560px;
+  width: 90%;
+}
+.modal-xl {
+  max-width: 720px;
+  width: 90%;
+}
+
+.checkbox-label {
+  font-size: var(--defaultFontSize);
+  font-weight: var(--textFontWeight);
+  line-height: 1.3;
+  color: var(--colorTextSecondary);
+  a {
+    color: var(--colorPrimary);
+    text-decoration: underline;
+    font-weight: bold;
+    transition: var(--transitionColor);
+    &:hover {
+      color: var(--colorPrimaryDark);
+    }
+  }
+}

@@ -1,0 +1,112 @@
+/* Пагинация */
+.pagination-container {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: var(--spacing-l) 0;
+  border-top: var(--borderDefault);
+  @media (max-width: 768px) {
+    flex-direction: column;
+    gap: var(--spacing-m);
+    align-items: stretch;
+  }
+}
+
+.pagination-info {
+  color: var(--colorTextSecondary);
+  font-size: var(--descriptionFontSize);
+  @media (max-width: 768px) {
+    text-align: center;
+  }
+}
+
+.pagination-controls {
+  display: flex;
+  align-items: center;
+  gap: var(--spacing-m);
+  /* Центрируем на десктопе */
+  @media (min-width: 769px) {
+    margin: 0 auto;
+  }
+  @media (max-width: 768px) {
+    justify-content: center;
+    gap: var(--spacing-s);
+  }
+}
+
+.page-numbers {
+  display: flex;
+  gap: var(--spacing-xxs);
+  @media (max-width: 480px) {
+    gap: 2px;
+  }
+}
+
+.page-number {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  min-width: 36px;
+  height: 36px;
+  padding: 0 var(--spacing-xs);
+  border-radius: var(--borderRadiusLittle);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  font-weight: var(--textFontWeight);
+  color: var(--colorTextSecondary);
+  font-size: var(--defaultFontSize);
+  &:hover:not(.active):not(.ellipsis) {
+    background: var(--colorBackgroundTertiary);
+    color: var(--colorTextPrimary);
+  }
+  &.active {
+    background: var(--colorBackgroundAccent);
+    color: var(--colorTextContrast);
+  }
+  &.ellipsis {
+    cursor: default;
+    background: none;
+    min-width: var(--iconSizeMedium);
+  }
+
+  /* Для мобильных скрываем некоторые номера */
+  @media (max-width: 480px) {
+    min-width: 32px;
+    height: 32px;
+    font-size: var(--descriptionFontSize);
+    /* Скрываем номера кроме активного и соседних */
+    &:not(.active):not(.ellipsis):not(:nth-child(2)):not(:nth-last-child(2)) {
+      display: none;
+    }
+  }
+}
+
+/* Стили для кнопок пагинации */
+.pagination-btn {
+  /* Скрываем текст на мобильных */
+  @media (max-width: 480px) {
+    :deep(.btn-text) {
+      display: none;
+    }
+    /* Увеличиваем область клика для иконок */
+    padding: var(--spacing-s);
+    min-width: 40px;
+  }
+
+  /* Уменьшаем отступы на мобильных */
+  @media (max-width: 768px) {
+    padding: var(--spacing-xs) var(--spacing-s);
+  }
+}
+
+/* Дополнительные медиа-запросы для лучшей адаптивности */
+@media (max-width: 380px) {
+  .pagination-controls {
+    gap: var(--spacing-xs);
+  }
+  .page-number {
+    min-width: 28px;
+    height: 28px;
+    font-size: 0.8em;
+  }
+}
