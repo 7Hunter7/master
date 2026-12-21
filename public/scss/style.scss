@@ -63,10 +63,22 @@
 
   /* Градиенты */
   --gradientPrimary: linear-gradient(135deg, var(--colorAccent-500), var(--colorAccent-700));
+  --gradientSecondary: linear-gradient(135deg, #a855f7 0%, #ec4899 100%);
   --gradientAccent: linear-gradient(135deg, #8b5cf6, #7c3aed);
   --gradientSuccess: linear-gradient(135deg, var(--colorSuccess-500), var(--colorSuccess-700));
   --gradientWarning: linear-gradient(135deg, var(--colorWarning-500), var(--colorWarning-700));
   --gradientError: linear-gradient(135deg, var(--colorError-500), var(--colorError-700));
+  --gradientStock: linear-gradient(135deg, #3b82f6 0%, #2563eb 100%);
+
+  /* ========== АЛИАСЫ ДЛЯ ОБРАТНОЙ СОВМЕСТИМОСТИ ========== */
+  --colorPrimaryDark: var(--colorAccent-700);
+  --colorSecondary: #a855f7;
+  --colorAccent: #f97316;
+  --colorDanger: var(--colorError-600);
+  --colorWhite: #ffffff;
+  --colorSpinner: var(--colorPrimary);
+  --colorTextTertiary-rgb: 161, 161, 170;
+  --colorWhite-rgb: 255, 255, 255;
 
   /* Размеры и шрифты */
   --fontScale: 1; // Масштаб шрифта (1 = 100%)
@@ -221,6 +233,7 @@
   --colorTextPrimary: var(--colorNeutral-50);
   --colorTextSecondary: var(--colorNeutral-300);
   --colorTextTertiary: var(--colorNeutral-500);
+  --colorTextTertiary-rgb: 113, 113, 122;
   --colorTextDisabled: var(--colorNeutral-600);
   --colorTextContrast: var(--colorNeutral-950);
 
@@ -263,7 +276,7 @@
 
   --colorTextGreen: #4ade80;
   --colorTextRed: #f87171;
-  --colorTextOrange: var(--colorWarning-600);
+  --colorTextOrange: var(--colorWarning-500);
   --colorTextWarning: #fbbf24;
 
   --colorBorderDefault: var(--colorNeutral-700);
@@ -284,6 +297,7 @@
     --colorTextPrimary: var(--colorNeutral-50);
     --colorTextSecondary: var(--colorNeutral-300);
     --colorTextTertiary: var(--colorNeutral-500);
+    --colorTextTertiary-rgb: 113, 113, 122;
     --colorTextDisabled: var(--colorNeutral-600);
     --colorTextContrast: var(--colorNeutral-950);
 
@@ -326,7 +340,7 @@
 
     --colorTextGreen: #4ade80;
     --colorTextRed: #f87171;
-    --colorTextOrange: var(--colorWarning-600);
+    --colorTextOrange: var(--colorWarning-500);
     --colorTextWarning: #fbbf24;
 
     --colorBorderDefault: var(--colorNeutral-700);
