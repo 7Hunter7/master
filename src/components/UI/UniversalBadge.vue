@@ -17,79 +17,45 @@
   </div>
 </template>
 
-<script>
-/**
- * UniversalBadge - Универсальный бейдж с иконкой и текстом
- *
- * @component
- * @description Компактный компонент-индикатор для отображения статусов,
- * уведомлений и подсказок. Поддерживает несколько цветовых вариантов
- * с автоматическим выбором иконки и размера.
- *
- * @example Базовый бейдж успеха
- * <UniversalBadge variant="success">
- *   Операция выполнена
- * </UniversalBadge>
- *
- * @example Бейдж ошибки
- * <UniversalBadge variant="error">
- *   Не удалось сохранить данные
- * </UniversalBadge>
- *
- * @example Информационная подсказка (во всю ширину)
- * <UniversalBadge variant="hint" is-hint>
- *   Заполните все обязательные поля перед сохранением
- * </UniversalBadge>
- *
- * @example С кастомной иконкой через слот
- * <UniversalBadge variant="warning">
- *   <template #icon>
- *     <UniversalIcon icon="/icons/custom.svg" />
- *   </template>
- *   Внимание
- * </UniversalBadge>
- *
- * @prop {String} variant - Вариант бейджа: 'default' | 'success' | 'warning' | 'error' | 'hint'
- * @prop {Boolean} isHint - Растянуть на всю ширину (используется с variant='hint')
- *
- * @slot icon - Кастомная иконка вместо стандартной
- * @slot default - Текст бейджа
- */
-import UniversalIcon from "./UniversalIcon.vue";
+<script setup lang="ts">
+import { computed } from 'vue'
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
 
-export default {
-  name: "UniversalBadge",
-  components: { UniversalIcon },
-  props: {
-    variant: {
-      type: String,
-      default: "default",
-      validator: (value) =>
-        ["default", "success", "warning", "error", "hint"].includes(value),
-    },
-    isHint: {
-      type: Boolean,
-      default: false,
-    },
+/**
+ * UniversalBadge — универсальный бейдж с иконкой и текстом.
+ *
+ * @example
+ * <UniversalBadge variant="success">Операция выполнена</UniversalBadge>
+ * <UniversalBadge variant="error">Не удалось сохранить данные</UniversalBadge>
+ * <UniversalBadge variant="hint" is-hint>Заполните все обязательные поля</UniversalBadge>
+ */
+
+type BadgeVariant = 'default' | 'success' | 'warning' | 'error' | 'hint'
+
+const props = withDefaults(
+  defineProps<{
+    variant?: BadgeVariant
+    isHint?: boolean
+  }>(),
+  {
+    variant: 'default',
+    isHint: false,
   },
-  computed: {
-    defaultIcon() {
-      const icons = {
-        success: "/icons/apply.svg",
-        warning: "/icons/warning.svg",
-        error: "/icons/error.svg",
-        hint: "/icons/info.svg",
-        default:"/icons/info.svg",
-      };
-      return icons[this.variant];
-    },
-    badgeIconSize() {
-      return this.variant === "hint"
-        ? "var(--iconSizeSmall)"
-        : "var(--iconSizeDefault)";
-    },
-  },
-};
+)
+
+const ICONS: Record<BadgeVariant, string> = {
+  success: '/icons/apply.svg',
+  warning: '/icons/warning.svg',
+  error: '/icons/error.svg',
+  hint: '/icons/info.svg',
+  default: '/icons/info.svg',
+}
+
+const defaultIcon = computed<string>(() => ICONS[props.variant])
+
+const badgeIconSize = computed<string>(() =>
+  props.variant === 'hint' ? 'var(--iconSizeSmall)' : 'var(--iconSizeDefault)',
+)
 </script>
 
 <style lang="scss" scoped>
@@ -144,7 +110,6 @@ export default {
     color: var(--colorTextSecondary);
   }
 }
-
 @media (max-width: 480px) {
   .universal-badge {
     width: 100%;
@@ -158,8 +123,7 @@ export default {
     }
   }
 }
-
-[data-theme="dark"] {
+[data-theme='dark'] {
   .universal-badge.hint {
     background: rgba(var(--colorPrimary-rgb), 0.15);
     border-color: rgba(var(--colorPrimary-rgb), 0.3);
