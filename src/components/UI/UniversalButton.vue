@@ -16,7 +16,7 @@
     @click="handleClick"
     :disabled="disabled || isLoading"
     :style="buttonStyles"
-    :aria-label="ariaLabel || $slots.default?.[0]?.text"
+    :aria-label="computedAriaLabel"
     :aria-busy="isLoading"
   >
     <div v-if="isLoading" class="btn-loader flex-center" aria-hidden="true">
@@ -27,10 +27,7 @@
     <template v-else>
       <div v-if="hasLeftContent" class="btn-icon flex-center left">
         <slot name="leftIcon">
-          <component
-            v-if="leftIconComponent"
-            :is="leftIconComponent"
-          />
+          <component v-if="leftIconComponent" :is="leftIconComponent" />
           <UniversalIcon
             v-else-if="leftIcon"
             :icon="leftIcon"
@@ -47,23 +44,11 @@
         </span>
 
         <div v-if="hasIndicator" class="btn-indicators flex-center">
-          <span
-            v-if="badge"
-            class="indicator-badge"
-            :class="`badge-${badgeVariant}`"
-          ></span>
-          <span
-            v-else-if="counter"
-            class="indicator-counter"
-            :class="`counter-${badgeVariant}`"
-          >
+          <span v-if="badge" class="indicator-badge" :class="`badge-${badgeVariant}`"></span>
+          <span v-else-if="counter" class="indicator-counter" :class="`counter-${badgeVariant}`">
             {{ formattedCounter }}
           </span>
-          <span
-            v-else-if="tag"
-            class="indicator-tag"
-            :class="`tag-${badgeVariant}`"
-          >
+          <span v-else-if="tag" class="indicator-tag" :class="`tag-${badgeVariant}`">
             {{ tag }}
           </span>
         </div>
@@ -71,10 +56,7 @@
 
       <div v-if="hasRightContent" class="btn-icon right">
         <slot name="rightIcon">
-          <component
-            v-if="rightIconComponent"
-            :is="rightIconComponent"
-          />
+          <component v-if="rightIconComponent" :is="rightIconComponent" />
           <UniversalIcon
             v-else-if="rightIcon"
             :icon="rightIcon"
@@ -88,14 +70,17 @@
   </button>
 </template>
 
-<script>
+<script setup lang="ts">
+import { computed, useSlots, type Component } from 'vue'
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
+
 /**
- * Универсальная кнопка с поддержкой тем, градиентов и современных паттернов
+ * UniversalButton — универсальная кнопка с поддержкой тем, градиентов
+ * и современных паттернов.
+ *
  * @example
  * <!-- Базовая кнопка -->
- * <UniversalButton variant="primary" size="lg">
- *   Сохранить изменения
- * </UniversalButton>
+ * <UniversalButton variant="primary" size="lg">Сохранить</UniversalButton>
  *
  * <!-- Кнопка с иконкой и счетчиком -->
  * <UniversalButton
@@ -106,193 +91,120 @@
  * >
  *   Новые уведомления
  * </UniversalButton>
- *
- * <!-- Минимальная иконковая кнопка -->
- * <UniversalButton
- *   variant="tertiary"
- *   size="sm"
- *   left-icon="/icons/edit.svg"
- *   rounded
- *   minimal
- * />
- *
- * @prop {Boolean} isLoading - Показывает индикатор загрузки
- * @prop {Boolean} active - Активное состояние
- * @prop {Boolean} disabled - Заблокированное состояние
- * @prop {String} variant - Вариант кнопки: 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost'
- * @prop {String} color - Цветовая схема: 'default' | 'accent' | 'success' | 'warning' | 'error' | 'info '
- * @prop {String} size - Размер: 'sm' | 'md' | 'lg' | 'xl'
- * @prop {Boolean} shadow - Тень (только для tertiary)
- * @prop {Boolean} rounded - Скругленные углы
- * @prop {Boolean} fullWidth - На всю ширину
- * @prop {String} leftIcon - Левая иконка (URL или имя компонента)
- * @prop {String} rightIcon - Правая иконка (URL или имя компонента)
- * @prop {Boolean} badge - Бейдж (точка)
- * @prop {Number} counter - Счетчик
- * @prop {String} tag - Текстовая метка
- * @prop {String} badgeVariant - Стиль индикатора: 'default' | 'contrast'
- * @prop {String} loadingText - Текст при загрузке
- * @prop {String} ariaLabel - ARIA-метка
  */
 
-import UniversalIcon from "@/components/UI/UniversalIcon.vue";
+type ButtonVariant = 'primary' | 'secondary' | 'tertiary' | 'outline' | 'ghost'
+type ButtonColor =
+  | 'info'
+  | 'default'
+  | 'accent'
+  | 'success'
+  | 'warning'
+  | 'danger'
+  | 'error'
+  | 'primary'
+  | 'secondary'
+type ButtonSize = 'sm' | 'md' | 'lg' | 'xl'
+type BadgeVariant = 'default' | 'contrast'
 
-export default {
-  name: "UniversalButton",
-  inheritAttrs: false,
-  components: {
-    UniversalIcon,
+const props = withDefaults(
+  defineProps<{
+    isLoading?: boolean
+    active?: boolean
+    disabled?: boolean
+    variant?: ButtonVariant
+    color?: ButtonColor
+    size?: ButtonSize
+    shadow?: boolean
+    rounded?: boolean
+    fullWidth?: boolean
+    /** URL или имя компонента (без "/" и ".") */
+    leftIcon?: string
+    /** URL или имя компонента (без "/" и ".") */
+    rightIcon?: string
+    badge?: boolean
+    counter?: number
+    tag?: string
+    badgeVariant?: BadgeVariant
+    loadingText?: string
+    ariaLabel?: string
+  }>(),
+  {
+    isLoading: false,
+    active: false,
+    disabled: false,
+    variant: 'primary',
+    color: 'default',
+    size: 'md',
+    shadow: false,
+    rounded: false,
+    fullWidth: false,
+    leftIcon: '',
+    rightIcon: '',
+    badge: false,
+    counter: 0,
+    tag: '',
+    badgeVariant: 'default',
+    loadingText: '',
+    ariaLabel: '',
   },
-  props: {
-    isLoading: {
-      type: Boolean,
-      default: false,
-    },
-    active: {
-      type: Boolean,
-      default: false,
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-    variant: {
-      type: String,
-      default: "primary",
-      validator: (value) =>
-        ["primary", "secondary", "tertiary", "outline", "ghost"].includes(
-          value
-        ),
-    },
-    color: {
-      type: String,
-      default: "default",
-      validator: (value) => {
-        // Поддержка всех значений
-        const validColors = [
-          'info',
-          'default',
-          'accent',
-          'success',
-          'warning',
-          'danger',
-          'error',
-          'primary',
-          'secondary',
-        ];
-        return validColors.includes(value);
-      }
-    },
-    size: {
-      type: String,
-      default: "md",
-      validator: (value) => ["sm", "md", "lg", "xl"].includes(value),
-    },
-    shadow: {
-      type: Boolean,
-      default: false,
-    },
-    rounded: {
-      type: Boolean,
-      default: false,
-    },
-    fullWidth: {
-      type: Boolean,
-      default: false,
-    },
-    leftIcon: {
-      type: String,
-      default: "",
-    },
-    rightIcon: {
-      type: String,
-      default: "",
-    },
-    badge: {
-      type: Boolean,
-      default: false,
-    },
-    counter: {
-      type: Number,
-      default: 0,
-    },
-    tag: {
-      type: String,
-      default: "",
-    },
-    badgeVariant: {
-      type: String,
-      default: "default",
-      validator: (value) => ["default", "contrast"].includes(value),
-    },
-    loadingText: {
-      type: String,
-      default: "",
-    },
-    ariaLabel: {
-      type: String,
-      default: "",
-    },
-  },
-  emits: ["click"],
+)
 
-  computed: {
-    // Проверка наличия контента слева
-    hasLeftContent() {
-      return this.leftIcon || this.$slots.leftIcon;
-    },
-    // Проверка наличия контента справа
-    hasRightContent() {
-      return this.rightIcon || this.$slots.rightIcon;
-    },
-    // Проверка наличия индикаторов
-    hasIndicator() {
-      return this.badge || this.counter > 0 || this.tag;
-    },
-    // Минимальный режим (только иконка)
-    isMinimal() {
-      return (
-        (this.hasLeftContent || this.hasRightContent) &&
-        !this.$slots.default &&
-        !this.hasIndicator
-      );
-    },
-    // Классы кнопки
-    buttonClasses() {
-      return `${this.variant} ${this.color} ${this.size}`;
-    },
-    // Стили кнопки
-    buttonStyles() {
-      return {
-        "--btn-width": this.fullWidth ? "100%" : "auto",
-      };
-    },
-    // Форматированный счетчик
-    formattedCounter() {
-      if (this.counter > 99) {
-        return "99+";
-      }
-      return this.counter.toString();
-    },
-    // Определение типа левой иконки
-    leftIconComponent() {
-      if (!this.leftIcon) return null;
-      return this.leftIcon.includes("/") ? null : this.leftIcon;
-    },
-    // Определение типа правой иконки
-    rightIconComponent() {
-      if (!this.rightIcon) return null;
-      return this.rightIcon.includes("/") ? null : this.rightIcon;
-    },
-  },
-  methods: {
-    handleClick(event) {
-      if (!this.disabled && !this.isLoading) {
-        this.$emit("click", event);
-      }
-    },
-  },
-};
+const emit = defineEmits<{
+  (e: 'click', event: MouseEvent): void
+}>()
+
+const slots = useSlots()
+
+const hasLeftContent = computed<boolean>(() => Boolean(props.leftIcon) || Boolean(slots.leftIcon))
+const hasRightContent = computed<boolean>(
+  () => Boolean(props.rightIcon) || Boolean(slots.rightIcon),
+)
+const hasIndicator = computed<boolean>(() => props.badge || props.counter > 0 || Boolean(props.tag))
+
+/** Кнопка-иконка без текста и индикаторов */
+const isMinimal = computed<boolean>(
+  () => (hasLeftContent.value || hasRightContent.value) && !slots.default && !hasIndicator.value,
+)
+
+const buttonClasses = computed<string>(() => `${props.variant} ${props.color} ${props.size}`)
+
+const buttonStyles = computed<Record<string, string>>(() => ({
+  '--btn-width': props.fullWidth ? '100%' : 'auto',
+}))
+
+const formattedCounter = computed<string>(() =>
+  props.counter > 99 ? '99+' : props.counter.toString(),
+)
+
+function isIconUrl(icon: string): boolean {
+  return icon.includes('/') || icon.includes('.')
+}
+
+const leftIconComponent = computed<Component | string | null>(() => {
+  if (!props.leftIcon) return null
+  return isIconUrl(props.leftIcon) ? null : props.leftIcon
+})
+const rightIconComponent = computed<Component | string | null>(() => {
+  if (!props.rightIcon) return null
+  return isIconUrl(props.rightIcon) ? null : props.rightIcon
+})
+
+/** Фолбэк на текст слота, если ariaLabel не задан */
+const computedAriaLabel = computed<string | undefined>(() => {
+  if (props.ariaLabel) return props.ariaLabel
+  const first = slots.default?.()[0]
+  if (first && typeof first.children === 'string') {
+    return first.children
+  }
+  return undefined
+})
+
+function handleClick(event: MouseEvent): void {
+  if (!props.disabled && !props.isLoading) {
+    emit('click', event)
+  }
+}
 </script>
 
 <style lang="scss" scoped>
@@ -329,7 +241,6 @@ export default {
       min-width: 32px;
     }
   }
-
   &.md {
     font-size: var(--defaultFontSize);
     min-height: 40px;
@@ -337,7 +248,6 @@ export default {
       min-width: 40px;
     }
   }
-
   &.lg {
     padding: var(--spacing-m) var(--spacing-l);
     font-size: var(--titleFontSize);
@@ -346,7 +256,6 @@ export default {
       min-width: 48px;
     }
   }
-
   &.xl {
     padding: var(--spacing-l) var(--spacing-xl);
     font-size: var(--subtitleFontSize);
@@ -356,7 +265,6 @@ export default {
     }
   }
 
-  // Скругленная версия
   &.rounded {
     border-radius: var(--borderRadiusLarge);
     &.minimal {
@@ -434,7 +342,7 @@ export default {
       background: var(--colorBackgroundSecondary);
     }
   }
-  
+
   &.minimal {
     padding: var(--spacing-xxs);
     gap: 0;
@@ -454,7 +362,6 @@ export default {
       }
     }
   }
-
   &.success {
     &.primary {
       background: var(--gradientSuccess);
@@ -468,7 +375,6 @@ export default {
       }
     }
   }
-
   &.warning {
     &.primary {
       background: var(--gradientWarning);
@@ -482,7 +388,6 @@ export default {
       }
     }
   }
-
   &.error {
     &.primary {
       background: var(--gradientError);
@@ -496,7 +401,6 @@ export default {
       }
     }
   }
-
   &.info {
     &.primary {
       background: var(--colorPrimary);
@@ -567,7 +471,6 @@ export default {
       background-color: var(--colorTextContrast);
     }
   }
-
   .indicator-counter {
     font-size: 0.75em;
     font-weight: var(--titleFontWeight);
@@ -582,7 +485,6 @@ export default {
       color: var(--colorTextPrimary);
     }
   }
-
   .indicator-tag {
     font-size: 0.75em;
     font-weight: var(--textFontWeight);
@@ -597,8 +499,7 @@ export default {
   }
 }
 
-// Темная тема адаптации
-[data-theme="dark"] {
+[data-theme='dark'] {
   .universal-btn {
     &.secondary {
       background: var(--colorBackgroundTertiary);
@@ -615,7 +516,6 @@ export default {
   }
 }
 
-// Адаптивность
 @media (max-width: 768px) {
   .universal-btn {
     &.xl {
