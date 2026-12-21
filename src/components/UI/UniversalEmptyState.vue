@@ -18,43 +18,34 @@
   </div>
 </template>
 
-<script>
-import UniversalIcon from "@/components/UI/UniversalIcon.vue";
+<script setup lang="ts">
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
 
 /**
- * Универсальный компонент пустого состояния
+ * UniversalEmptyState — универсальное пустое состояние.
+ *
  * @example
  * <UniversalEmptyState
- *   icon="/icons/history.svg"
- *   title="История пуста"
- *   description="Здесь будут отображаться все операции"
+ *   icon="/icons/info.svg"
+ *   title="Смета пуста"
+ *   description="Добавьте первую позицию"
  * />
- *
- * <UniversalEmptyState
- *   icon="/icons/ppe-all.svg"
- *   title="Нет данных"
- *   description="Попробуйте изменить параметры фильтрации"
- * >
- *   <template #actions>
- *     <UniversalButton variant="outline" @click="reset">Сбросить фильтры</UniversalButton>
- *   </template>
- * </UniversalEmptyState>
- *
- * @prop {String} icon - URL иконки
- * @prop {String} title - Заголовок
- * @prop {String} description - Описание
- * @prop {Number} iconSize - Размер иконки
  */
-export default {
-  name: "UniversalEmptyState",
-  components: { UniversalIcon },
-  props: {
-    icon: { type: String, default: "" },
-    title: { type: String, default: "" },
-    description: { type: String, default: "" },
-    iconSize: { type: Number, default: 64 },
+
+const props = withDefaults(
+  defineProps<{
+    icon?: string
+    title?: string
+    description?: string
+    iconSize?: number | string
+  }>(),
+  {
+    icon: '',
+    title: '',
+    description: '',
+    iconSize: 64,
   },
-};
+)
 </script>
 
 <style lang="scss" scoped>
@@ -92,8 +83,7 @@ export default {
     gap: var(--spacing-s);
   }
 }
-
-[data-theme="dark"] {
+[data-theme='dark'] {
   .empty-state {
     background: var(--colorBackgroundTertiary);
   }
