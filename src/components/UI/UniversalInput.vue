@@ -1,15 +1,12 @@
 <template>
   <div class="universal-input" :class="inputClasses">
-    <label v-if="label" :for="fieldId" class="input-label">
+    <label v-if="label" :for="computedFieldId" class="input-label">
       {{ label }}
       <span v-if="required" class="required-asterisk">*</span>
     </label>
 
     <div class="input-container" @click="focusInput">
-      <div
-        v-if="leftIcon || $slots.leftIcon"
-        class="input-icon flex-center left"
-      >
+      <div v-if="leftIcon || $slots.leftIcon" class="input-icon flex-center left">
         <slot name="leftIcon">
           <component v-if="isIconComponent(leftIcon)" :is="leftIcon" />
           <UniversalIcon
@@ -23,7 +20,7 @@
 
       <select
         v-if="type === 'select'"
-        :id="fieldId"
+        :id="computedFieldId"
         v-model="localValue"
         :disabled="disabled"
         :required="required"
@@ -36,11 +33,11 @@
           {{ placeholder }}
         </option>
         <option
-          v-for="option in options"
-          :key="option.value || option"
-          :value="option.value || option"
+          v-for="(option, index) in options"
+          :key="getOptionKey(option, index)"
+          :value="getOptionValue(option)"
         >
-          {{ option.label || option }}
+          {{ getOptionLabel(option) }}
         </option>
         <option v-if="allowCustom" value="__custom__">
           {{ customOptionText }}
@@ -49,7 +46,7 @@
 
       <textarea
         v-else-if="type === 'textarea'"
-        :id="fieldId"
+        :id="computedFieldId"
         v-model="localValue"
         :placeholder="placeholder"
         :disabled="disabled"
@@ -66,7 +63,7 @@
 
       <input
         v-else
-        :id="fieldId"
+        :id="computedFieldId"
         ref="inputRef"
         v-model="localValue"
         :type="inputType"
@@ -97,9 +94,7 @@
         />
         <UniversalIcon
           v-if="type === 'password'"
-          :icon="
-            passwordVisible ? '/icons/view_show.svg' : '/icons/view_hide.svg'
-          "
+          :icon="passwordVisible ? '/icons/view_show.svg' : '/icons/view_hide.svg'"
           size="var(--iconSizeDefault)"
           clickable
           @click="togglePasswordVisibility"
@@ -135,461 +130,314 @@
     />
 
     <div v-if="hasFeedback" class="input-feedback">
-      <div v-if="error" class="error-message">
-        {{ error }}
-      </div>
-      <div v-else-if="helperText" class="helper-text">
-        {{ helperText }}
-      </div>
+      <div v-if="error" class="error-message">{{ error }}</div>
+      <div v-else-if="helperText" class="helper-text">{{ helperText }}</div>
       <div v-if="maxlength && type !== 'select'" class="character-count">
-        {{ localValue?.length || 0 }}/{{ maxlength }}
+        {{ characterCount }}/{{ maxlength }}
       </div>
     </div>
   </div>
 </template>
 
-<script>
+<script setup lang="ts">
+import { computed, ref, useSlots, watch, type Component } from 'vue'
+import UniversalIcon from '@/components/UI/UniversalIcon.vue'
+
 /**
- * UniversalInput - Универсальный компонент ввода
+ * UniversalInput — универсальный компонент ввода.
  *
- * @component
- * @description Поддерживает различные типы полей ввода с единым интерфейсом.
- * Включает валидацию, иконки, состояния загрузки и фильтрацию контента.
- *
- * @example Базовое текстовое поле
- * <UniversalInput
- *   v-model="name"
- *   label="Имя"
- *   placeholder="Введите ваше имя"
- *   required
- * />
- *
- * @example Поле с иконкой и валидацией
- * <UniversalInput
- *   v-model="email"
- *   type="email"
- *   label="Email"
- *   left-icon="/icons/email.svg"
- *   :error="emailError"
- *   helper-text="Введите корректный email"
- * />
- *
- * @example Поле пароля с требованиями
- * <UniversalInput
- *   v-model="password"
- *   type="password"
- *   label="Пароль"
- *   :error="passwordError"
- *   left-icon="/icons/lock.svg"
- *   :filter-profanity="false"
- * />
- *
- * @example Select с опциями
- * <UniversalInput
- *   v-model="selectedOption"
- *   type="select"
- *   label="Выберите опцию"
- *   :options="options"
- *   placeholder="Выберите из списка"
- * />
- *
- * @example Textarea с ограничением
- * <UniversalInput
- *   v-model="description"
- *   type="textarea"
- *   label="Описание"
- *   :maxlength="500"
- *   :rows="5"
- * />
- *
- * @example Поле с фильтрацией мата
- * <UniversalInput
- *   v-model="comment"
- *   label="Комментарий"
- *   :filter-profanity="true"
- *   profanity-category="all"
- * />
- *
- * @example Поле даты с кастомным календарем
- * <UniversalInput
- *   v-model="date"
- *   type="date"
- *   label="Дата"
- *   left-icon="/icons/calendar.svg"
- *   @calendar-click="openCalendar"
- * />
- *
- * @prop {*} modelValue - Значение input/select/textarea
- * @prop {String} type - Тип поля: 'text', 'email', 'password', 'number', 'tel', 'url', 'select', 'textarea'
- * @prop {String} label - Метка поля
- * @prop {String} placeholder - Placeholder текст
- * @prop {String} fieldId - ID поля (генерируется автоматически если не указан)
- * @prop {Boolean} disabled - Отключенное состояние
- * @prop {Boolean} readonly - Только для чтения
- * @prop {Boolean} required - Обязательное поле
- * @prop {Boolean} clearable - Показывать кнопку очистки
- * @prop {String} leftIcon - Левая иконка (URL или имя компонента)
- * @prop {String} rightIcon - Правая иконка (URL или имя компонента)
- * @prop {String} suffix - Суффикс (например, 'kg', '%')
- * @prop {String} error - Текст ошибки валидации
- * @prop {String} helperText - Вспомогательный текст
- * @prop {Array} options - Опции для select
- * @prop {Boolean} allowCustom - Разрешить пользовательский ввод в select
- * @prop {String} customOptionText - Текст для кастомной опции
- * @prop {String} customPlaceholder - Placeholder для кастомного ввода
- * @prop {Number} rows - Количество строк для textarea
- * @prop {Number} maxlength - Максимальная длина
- * @prop {Number} min - Минимальное значение для number
- * @prop {Number} max - Максимальное значение для number
- * @prop {Number} step - Шаг для number
- * @prop {String} size - Размер: 'sm', 'md', 'lg'
- * @prop {String} variant - Вариант: 'default', 'filled', 'outlined'
- * @prop {Boolean} filterProfanity - Фильтрация мата (по умолчанию true)
- * @prop {String} profanityCategory - Категория фильтрации мата ('all' | 'russian' | 'english' | 'soft' )
+ * @example
+ * <UniversalInput v-model="name" label="Имя" required />
+ * <UniversalInput v-model="email" type="email" left-icon="/icons/email.svg" />
+ * <UniversalInput v-model="qty" type="number" :min="0" suffix="шт" />
+ * <UniversalInput v-model="sel" type="select" :options="options" />
  */
 
-import UniversalIcon from "@/components/UI/UniversalIcon.vue";
-import { filterProfanity } from "@/utils/profanityFilter";
-import { PROFANITY_CATEGORIES } from "@/constants/profanity";
+type InputType =
+  | 'text'
+  | 'email'
+  | 'password'
+  | 'number'
+  | 'tel'
+  | 'url'
+  | 'select'
+  | 'textarea'
+  | 'search'
+  | 'date'
+type InputSize = 'sm' | 'md' | 'lg'
+type InputVariant = 'default' | 'filled' | 'outlined'
 
-export default {
-  name: "UniversalInput",
-  inheritAttrs: false,
-  components: {
-    UniversalIcon,
-  },
-  props: {
-    modelValue: {
-      type: [String, Number, Array, Object],
-      default: "",
-    },
-    type: {
-      type: String,
-      default: "text",
-      validator: (value) =>
-        [
-          "text",
-          "email",
-          "password",
-          "number",
-          "tel",
-          "url",
-          "select",
-          "textarea",
-          "search",
-          "date",
-        ].includes(value),
-    },
-    label: {
-      type: String,
-      default: "",
-    },
-    placeholder: {
-      type: String,
-      default: "",
-    },
-    fieldId: {
-      type: String,
-      default: "",
-    },
-    disabled: {
-      type: Boolean,
-      default: false,
-    },
-    readonly: {
-      type: Boolean,
-      default: false,
-    },
-    required: {
-      type: Boolean,
-      default: false,
-    },
-    clearable: {
-      type: Boolean,
-      default: false,
-    },
-    leftIcon: {
-      type: String,
-      default: "",
-    },
-    rightIcon: {
-      type: String,
-      default: "",
-    },
-    suffix: {
-      type: String,
-      default: "",
-    },
-    error: {
-      type: String,
-      default: "",
-    },
-    helperText: {
-      type: String,
-      default: "",
-    },
-    options: {
-      type: Array,
-      default: () => [],
-    },
-    allowCustom: {
-      type: Boolean,
-      default: false,
-    },
-    customOptionText: {
-      type: String,
-      default: "Другое...",
-    },
-    customPlaceholder: {
-      type: String,
-      default: "Введите значение",
-    },
-    filterProfanity: {
-      type: Boolean,
-      default: true,
-    },
-    profanityCategory: {
-      type: String,
-      default: PROFANITY_CATEGORIES.ALL,
-      validator: (value) => Object.values(PROFANITY_CATEGORIES).includes(value),
-    },
-    rows: {
-      type: Number,
-      default: 3,
-    },
-    maxlength: {
-      type: Number,
-      default: null,
-    },
-    min: {
-      type: Number,
-      default: null,
-    },
-    max: {
-      type: Number,
-      default: null,
-    },
-    step: {
-      type: Number,
-      default: 1,
-    },
-    size: {
-      type: String,
-      default: "md",
-      validator: (value) => ["sm", "md", "lg"].includes(value),
-    },
-    variant: {
-      type: String,
-      default: "default",
-      validator: (value) => ["default", "filled", "outlined"].includes(value),
-    },
-  },
-  emits: [
-    "update:modelValue",
-    "focus",
-    "blur",
-    "change",
-    "clear",
-    "calendar-click",
-    "profanity-detected",
-  ],
+/** Опция для select: примитив или объект */
+export interface SelectOption {
+  value: string | number
+  label: string
+}
 
-  data() {
-    return {
-      isFocused: false,
-      passwordVisible: false,
-      customValue: "",
-      generatedId: `input_${Date.now()}_${Math.random()
-        .toString(36)
-        .substr(2, 9)}`,
-    };
+type SelectOptionInput = SelectOption | string | number
+
+const props = withDefaults(
+  defineProps<{
+    modelValue?: string | number | null
+    type?: InputType
+    label?: string
+    placeholder?: string
+    fieldId?: string
+    disabled?: boolean
+    readonly?: boolean
+    required?: boolean
+    clearable?: boolean
+    leftIcon?: string
+    rightIcon?: string
+    suffix?: string
+    error?: string
+    helperText?: string
+    options?: SelectOptionInput[]
+    allowCustom?: boolean
+    customOptionText?: string
+    customPlaceholder?: string
+    rows?: number
+    maxlength?: number | null
+    min?: number | null
+    max?: number | null
+    step?: number
+    size?: InputSize
+    variant?: InputVariant
+  }>(),
+  {
+    modelValue: '',
+    type: 'text',
+    label: '',
+    placeholder: '',
+    fieldId: '',
+    disabled: false,
+    readonly: false,
+    required: false,
+    clearable: false,
+    leftIcon: '',
+    rightIcon: '',
+    suffix: '',
+    error: '',
+    helperText: '',
+    options: () => [],
+    allowCustom: false,
+    customOptionText: 'Другое...',
+    customPlaceholder: 'Введите значение',
+    rows: 3,
+    maxlength: null,
+    min: null,
+    max: null,
+    step: 1,
+    size: 'md',
+    variant: 'default',
   },
-  computed: {
-    // ID поля
-    computedFieldId() {
-      return this.fieldId || this.generatedId;
-    },
-    // Локальное значение для v-model
-    localValue: {
-      get() {
-        return this.modelValue;
-      },
-      set(value) {
-        this.$emit("update:modelValue", value);
-      },
-    },
-    // Тип input с учетом переключения пароля
-    inputType() {
-      if (this.type === "password" && this.passwordVisible) {
-        return "text";
-      }
-      return this.type;
-    },
-    // Классы компонента
-    inputClasses() {
-      return [
-        `size-${this.size}`,
-        `variant-${this.variant}`,
-        {
-          "has-error": this.error,
-          "is-focused": this.isFocused,
-          "is-disabled": this.disabled,
-          "is-readonly": this.readonly,
-          "has-value": this.hasValue,
-          "has-left-icon": this.leftIcon || this.$slots.leftIcon,
-          "has-right-icon": this.rightIcon || this.$slots.rightIcon,
-          "has-suffix": this.suffix,
-        },
-      ];
-    },
-    // Есть ли значение
-    hasValue() {
-      if (this.type === "select") {
-        return this.localValue && this.localValue !== "";
-      }
-      return this.localValue != null && this.localValue !== "";
-    },
-    // Показывать кастомный input для select
-    showCustomInput() {
-      return (
-        this.type === "select" &&
-        this.allowCustom &&
-        this.localValue === "__custom__"
-      );
-    },
-    // Есть ли feedback (ошибка или helper)
-    hasFeedback() {
-      return (
-        this.error ||
-        this.helperText ||
-        (this.maxlength && this.type !== "select")
-      );
-    },
-    // Лейблы для accessibility
-    clearLabel() {
-      return `Очистить поле ${this.label || ""}`.trim();
-    },
-    passwordToggleLabel() {
-      return this.passwordVisible ? "Скрыть пароль" : "Показать пароль";
-    },
+)
+
+const emit = defineEmits<{
+  (e: 'update:modelValue', value: string | number): void
+  (e: 'focus', event: FocusEvent): void
+  (e: 'blur', event: FocusEvent): void
+  (e: 'change', value: string | number): void
+  (e: 'clear'): void
+  (e: 'calendar-click'): void
+}>()
+
+const slots = useSlots()
+const inputRef = ref<HTMLInputElement | null>(null)
+const isFocused = ref<boolean>(false)
+const passwordVisible = ref<boolean>(false)
+const customValue = ref<string>('')
+
+/**
+ * Генерация уникального id.
+ * Используем crypto.randomUUID(), если доступен, иначе — fallback.
+ */
+function generateId(): string {
+  if (typeof crypto !== 'undefined' && 'randomUUID' in crypto) {
+    return `input_${crypto.randomUUID()}`
+  }
+  return `input_${Date.now()}_${Math.random().toString(36).slice(2, 11)}`
+}
+const generatedId = generateId()
+
+const computedFieldId = computed<string>(() => props.fieldId || generatedId)
+
+const localValue = computed<string | number>({
+  get() {
+    return props.modelValue ?? ''
   },
-  methods: {
-    // Фокус на input
-    focusInput() {
-      if (this.disabled || this.readonly) return;
-      this.$refs.inputRef?.focus();
-    },
-    // Обработчик input
-    handleInput(event) {
-      let value = event.target.value;
-      if (this.filterProfanity) {
-        const hasProfanity = filterProfanity(
-          value,
-          false,
-          this.profanityCategory,
-        );
-        this.$emit("profanity-detected", hasProfanity);
-      }
-      this.localValue = value;
-    },
-    // Обработчик change
-    handleChange(event) {
-      this.$emit("change", event.target.value);
-    },
-    // Обработчик focus
-    handleFocus(event) {
-      this.isFocused = true;
-      this.$emit("focus", event);
-    },
-    // Обработчик blur
-    handleBlur(event) {
-      this.isFocused = false;
-      this.$emit("blur", event);
-    },
-    // Обработчик keydown
-    handleKeydown(event) {
-      // Можно добавить специальную логику для разных клавиш
-    },
-    // Очистка значения
-    clearValue() {
-      this.localValue = "";
-      this.$emit("clear");
-      this.$nextTick(() => {
-        this.focusInput();
-      });
-    },
-    // Переключение видимости пароля
-    togglePasswordVisibility() {
-      this.passwordVisible = !this.passwordVisible;
-    },
-    // Обработчик кастомного ввода
-    handleCustomInput(event) {
-      let value = event.target.value;
-      if (this.filterProfanity) {
-        const hasProfanity = filterProfanity(
-          value,
-          false,
-          this.profanityCategory,
-        );
-        this.$emit("profanity-detected", hasProfanity);
-      }
-      this.customValue = value;
-    },
-    // Обработчик blur кастомного input
-    handleCustomBlur() {
-      if (this.customValue.trim()) {
-        this.localValue = this.customValue;
-      }
-    },
-    // Обработчик клика правой иконки (календарь)
-    handleRightIconClick() {
-      if (this.type === "date" && (this.rightIcon || this.$slots.rightIcon)) {
-        this.$emit("calendar-click");
-      }
-    },
-    // Проверка является ли иконка компонентом
-    isIconComponent(icon) {
-      return icon && !icon.includes("/") && !icon.includes(".");
-    },
+  set(value) {
+    emit('update:modelValue', value)
   },
-  watch: {
-    // Сброс кастомного значения при изменении select
-    localValue(newValue) {
-      if (this.type === "select" && newValue !== "__custom__") {
-        this.customValue = "";
-      }
-    },
+})
+
+const inputType = computed<string>(() => {
+  if (props.type === 'password' && passwordVisible.value) return 'text'
+  return props.type
+})
+
+const inputClasses = computed(() => [
+  `size-${props.size}`,
+  `variant-${props.variant}`,
+  {
+    'has-error': Boolean(props.error),
+    'is-focused': isFocused.value,
+    'is-disabled': props.disabled,
+    'is-readonly': props.readonly,
+    'has-value': hasValue.value,
+    'has-left-icon': Boolean(props.leftIcon) || Boolean(slots.leftIcon),
+    'has-right-icon': Boolean(props.rightIcon) || Boolean(slots.rightIcon),
+    'has-suffix': Boolean(props.suffix),
   },
-};
+])
+
+const hasValue = computed<boolean>(() => {
+  if (props.type === 'select') {
+    return props.modelValue !== null && props.modelValue !== undefined && props.modelValue !== ''
+  }
+  return props.modelValue != null && props.modelValue !== ''
+})
+
+const showCustomInput = computed<boolean>(
+  () => props.type === 'select' && props.allowCustom && props.modelValue === '__custom__',
+)
+
+const hasFeedback = computed<boolean>(
+  () =>
+    Boolean(props.error) ||
+    Boolean(props.helperText) ||
+    (Boolean(props.maxlength) && props.type !== 'select'),
+)
+
+const characterCount = computed<number>(() => {
+  const v = props.modelValue
+  if (typeof v === 'string') return v.length
+  if (typeof v === 'number') return String(v).length
+  return 0
+})
+
+const clearLabel = computed<string>(() => `Очистить поле ${props.label}`.trim())
+
+const passwordToggleLabel = computed<string>(() =>
+  passwordVisible.value ? 'Скрыть пароль' : 'Показать пароль',
+)
+
+function getOptionKey(option: SelectOptionInput, index: number): string {
+  const v = getOptionValue(option)
+  return `${String(v)}_${index}`
+}
+
+function getOptionValue(option: SelectOptionInput): string | number {
+  return typeof option === 'object' && option !== null ? option.value : option
+}
+
+function getOptionLabel(option: SelectOptionInput): string {
+  return typeof option === 'object' && option !== null ? option.label : String(option)
+}
+
+function focusInput(): void {
+  if (props.disabled || props.readonly) return
+  inputRef.value?.focus()
+}
+
+type InputEvent = Event & {
+  target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+}
+
+function handleInput(event: InputEvent): void {
+  let value: string | number = event.target.value
+
+  // type="number": нормализуем строку в число, если поле не пустое
+  if (props.type === 'number' && value !== '') {
+    const num = Number(value)
+    if (Number.isFinite(num)) value = num
+  }
+  localValue.value = value
+}
+
+function handleChange(event: Event): void {
+  const target = event.target as HTMLSelectElement | HTMLInputElement
+  emit('change', target.value)
+}
+
+function handleFocus(event: FocusEvent): void {
+  isFocused.value = true
+  emit('focus', event)
+}
+
+function handleBlur(event: FocusEvent): void {
+  isFocused.value = false
+  emit('blur', event)
+}
+
+function handleKeydown(_event: KeyboardEvent): void {
+  // Задел для специальной логики (сейчас no-op)
+}
+
+function clearValue(): void {
+  localValue.value = ''
+  emit('clear')
+  // Возвращаем фокус после очистки — удобно для повторного ввода
+  requestAnimationFrame(() => {
+    inputRef.value?.focus()
+  })
+}
+
+function togglePasswordVisibility(): void {
+  passwordVisible.value = !passwordVisible.value
+}
+
+function handleCustomInput(event: InputEvent): void {
+  customValue.value = event.target.value
+}
+
+function handleCustomBlur(): void {
+  if (customValue.value.trim()) {
+    localValue.value = customValue.value
+  }
+}
+
+function handleRightIconClick(): void {
+  if (props.type === 'date' && (props.rightIcon || slots.rightIcon)) {
+    emit('calendar-click')
+  }
+}
+
+function isIconComponent(icon: string): boolean {
+  return Boolean(icon) && !icon.includes('/') && !icon.includes('.')
+}
+
+// Сброс кастомного значения при смене select-опции
+watch(
+  () => props.modelValue,
+  (newVal) => {
+    if (props.type === 'select' && newVal !== '__custom__') {
+      customValue.value = ''
+    }
+  },
+)
 </script>
 
 <style lang="scss">
-/* Глобальное скрытие браузерного календаря */
-input[type="date"]::-webkit-calendar-picker-indicator {
+input[type='date']::-webkit-calendar-picker-indicator {
   display: none !important;
   -webkit-appearance: none !important;
 }
-
-input[type="date"]::-webkit-inner-spin-button,
-input[type="date"]::-webkit-clear-button {
+input[type='date']::-webkit-inner-spin-button,
+input[type='date']::-webkit-clear-button {
   display: none !important;
   -webkit-appearance: none !important;
   margin: 0 !important;
 }
-
-input[type="date"] {
+input[type='date'] {
   -moz-appearance: textfield;
   appearance: none;
   -webkit-appearance: none;
   -moz-appearance: none;
 }
-
-/* Для IE */
-input[type="date"]::-ms-clear {
+input[type='date']::-ms-clear {
   display: none;
 }
-
-input[type="date"]::-ms-reveal {
+input[type='date']::-ms-reveal {
   display: none;
 }
 </style>
@@ -597,7 +445,6 @@ input[type="date"]::-ms-reveal {
 <style lang="scss" scoped>
 .universal-input {
   width: 100%;
-  // Размеры
   &.size-sm {
     .input-field {
       font-size: var(--descriptionFontSize);
@@ -607,7 +454,6 @@ input[type="date"]::-ms-reveal {
       margin-bottom: var(--spacing-xxxs);
     }
   }
-
   &.size-md {
     .input-field {
       font-size: var(--defaultFontSize);
@@ -617,7 +463,6 @@ input[type="date"]::-ms-reveal {
       margin-bottom: var(--spacing-xxs);
     }
   }
-
   &.size-lg {
     .input-field {
       font-size: var(--titleFontSize);
@@ -627,8 +472,6 @@ input[type="date"]::-ms-reveal {
       margin-bottom: var(--spacing-xs);
     }
   }
-
-  // Варианты
   &.variant-default {
     .input-container {
       background: var(--colorBackgroundPrimary);
@@ -642,7 +485,6 @@ input[type="date"]::-ms-reveal {
       }
     }
   }
-
   &.variant-filled {
     .input-container {
       &:hover:not(.is-disabled):not(.is-readonly) {
@@ -654,7 +496,6 @@ input[type="date"]::-ms-reveal {
       }
     }
   }
-
   &.variant-outlined {
     .input-container {
       background: transparent;
@@ -667,8 +508,6 @@ input[type="date"]::-ms-reveal {
       }
     }
   }
-
-  // Состояния
   &.has-error {
     .input-container {
       border-color: var(--colorTextRed);
@@ -693,7 +532,6 @@ input[type="date"]::-ms-reveal {
     }
   }
 }
-
 .input-label {
   display: block;
   font-family: var(--fontFamilyHeading);
@@ -707,7 +545,6 @@ input[type="date"]::-ms-reveal {
     margin-left: 2px;
   }
 }
-
 .input-container {
   position: relative;
   display: flex;
@@ -716,8 +553,6 @@ input[type="date"]::-ms-reveal {
   border-radius: var(--borderRadiusSmall);
   transition: var(--transitionAll);
   cursor: text;
-
-  // Иконки
   .input-icon {
     flex-shrink: 0;
     &.left {
@@ -727,8 +562,6 @@ input[type="date"]::-ms-reveal {
       order: 1;
     }
   }
-
-  // Поля ввода
   .input-field {
     flex: 1;
     outline: none;
@@ -753,8 +586,6 @@ input[type="date"]::-ms-reveal {
       cursor: not-allowed;
       opacity: 0.6;
     }
-
-    // Специфичные стили для разных типов
     &.select-field {
       cursor: pointer;
       appearance: none;
@@ -768,8 +599,6 @@ input[type="date"]::-ms-reveal {
       min-height: calc(var(--spacing-xl) * 3);
     }
   }
-
-  // Правая часть
   .input-right-content {
     display: flex;
     align-items: center;
@@ -784,8 +613,6 @@ input[type="date"]::-ms-reveal {
     }
   }
 }
-
-// Кастомный input для select
 .custom-input {
   margin-top: var(--spacing-xs);
   width: 100%;
@@ -800,8 +627,6 @@ input[type="date"]::-ms-reveal {
     border-color: var(--colorBackgroundAccent);
   }
 }
-
-// Feedback секция
 .input-feedback {
   margin-top: var(--spacing-xs);
   margin-left: var(--spacing-s);
@@ -828,8 +653,6 @@ input[type="date"]::-ms-reveal {
     flex-shrink: 0;
   }
 }
-
-// Адаптивность
 @media (max-width: 768px) {
   .universal-input {
     &.size-lg {
@@ -842,7 +665,6 @@ input[type="date"]::-ms-reveal {
       }
     }
   }
-
   .input-feedback {
     flex-direction: column;
     gap: var(--spacing-xxs);
@@ -851,9 +673,7 @@ input[type="date"]::-ms-reveal {
     }
   }
 }
-
-// Темная тема адаптации
-[data-theme="dark"] {
+[data-theme='dark'] {
   .universal-input {
     &.variant-filled {
       .input-container {
