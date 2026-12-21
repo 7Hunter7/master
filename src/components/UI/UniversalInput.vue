@@ -196,9 +196,9 @@ const props = withDefaults(
     customOptionText?: string
     customPlaceholder?: string
     rows?: number
-    maxlength?: number | null
-    min?: number | null
-    max?: number | null
+    maxlength?: number
+    min?: number
+    max?: number
     step?: number
     size?: InputSize
     variant?: InputVariant
@@ -223,9 +223,9 @@ const props = withDefaults(
     customOptionText: 'Другое...',
     customPlaceholder: 'Введите значение',
     rows: 3,
-    maxlength: null,
-    min: null,
-    max: null,
+    maxlength: undefined,
+    min: undefined,
+    max: undefined,
     step: 1,
     size: 'md',
     variant: 'default',
@@ -339,12 +339,9 @@ function focusInput(): void {
   inputRef.value?.focus()
 }
 
-type InputEvent = Event & {
-  target: HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
-}
-
-function handleInput(event: InputEvent): void {
-  let value: string | number = event.target.value
+function handleInput(event: Event): void {
+  const target = event.target as HTMLInputElement | HTMLTextAreaElement | HTMLSelectElement
+  let value: string | number = target.value
 
   // type="number": нормализуем строку в число, если поле не пустое
   if (props.type === 'number' && value !== '') {
@@ -386,8 +383,9 @@ function togglePasswordVisibility(): void {
   passwordVisible.value = !passwordVisible.value
 }
 
-function handleCustomInput(event: InputEvent): void {
-  customValue.value = event.target.value
+function handleCustomInput(event: Event): void {
+  const target = event.target as HTMLInputElement
+  customValue.value = target.value
 }
 
 function handleCustomBlur(): void {
