@@ -473,7 +473,6 @@ input[type='date']::-ms-reveal {
   &.variant-default {
     .input-container {
       background: var(--colorBackgroundPrimary);
-      border: var(--borderInput);
       &:hover:not(.is-disabled):not(.is-readonly) {
         border-color: var(--colorTextTertiary);
       }
@@ -547,7 +546,6 @@ input[type='date']::-ms-reveal {
   position: relative;
   display: flex;
   align-items: center;
-  gap: var(--spacing-xxs);
   border-radius: var(--borderRadiusSmall);
   transition: var(--transitionAll);
   cursor: text;
@@ -600,7 +598,8 @@ input[type='date']::-ms-reveal {
   .input-right-content {
     display: flex;
     align-items: center;
-    gap: var(--spacing-xxxs);
+    margin: 0 var(--spacing-s);
+    gap: var(--spacing-xs);
     flex-shrink: 0;
     cursor: pointer;
     .input-suffix {
