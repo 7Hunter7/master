@@ -27,6 +27,8 @@
     font-size: 11pt;
     line-height: 1.4;
     width: auto !important;
+    max-width: 100% !important;
+    overflow: visible !important;
   }
 
   /* Убираем ограничения ширины/высоты — контент на всю страницу */
@@ -39,7 +41,11 @@
     margin: 0 !important;
     display: block !important;
   }
-
+  .estimate-view {
+    width: 100% !important;
+    max-width: 100% !important;
+    box-sizing: border-box;
+  }
   /* Шапка проекта — компактно */
   .estimate-view__header {
     display: block !important;
@@ -59,11 +65,16 @@
     color: #555 !important;
     margin: 0 !important;
   }
+  .estimate-summary__row--grand .value {
+    color: #000 !important;
+  }
 
   /* Таблица сметы — с рамками, компактная */
   .estimate-table {
-    overflow: visible !important;
     width: 100% !important;
+    max-width: 100% !important;
+    overflow: visible !important;
+    box-sizing: border-box;
   }
 
   .estimate-table__table {
@@ -71,6 +82,7 @@
     border-collapse: collapse;
     font-size: 9pt;
     table-layout: fixed;
+    box-sizing: border-box;
   }
 
   .estimate-table__table thead {
@@ -102,21 +114,21 @@
 
   /* Колонки — фиксированные ширины для печати */
   .estimate-table .col-position {
-    width: 40% !important;
+    width: 42% !important;
     min-width: 0 !important;
   }
   .estimate-table .col-qty {
-    width: 8% !important;
+    width: 9% !important;
   }
   .estimate-table .col-unit {
     width: 6% !important;
     text-align: center;
   }
   .estimate-table .col-price {
-    width: 12% !important;
+    width: 14% !important;
   }
   .estimate-table .col-install {
-    width: 12% !important;
+    width: 14% !important;
   }
   .estimate-table .col-total {
     width: 14% !important;
@@ -124,6 +136,10 @@
   }
   .estimate-table .col-actions {
     display: none !important;
+    visibility: collapse !important;
+    width: 0 !important;
+    padding: 0 !important;
+    border: none !important;
   }
 
   /* Инпуты → текст (на бумаге нужны значения, а не поля) */
@@ -157,6 +173,10 @@
   .position-cell {
     display: block !important;
   }
+  .position-cell__title,
+  .position-cell__material {
+    display: block !important;
+  }
   .position-cell__title {
     font-size: 9pt;
     font-weight: 600;
@@ -181,6 +201,9 @@
   .estimate-summary__row {
     color: #000 !important;
     font-size: 10pt;
+  }
+  .estimate-summary__row--grand .value {
+    color: #000 !important;
   }
 
   .estimate-summary__row--grand {

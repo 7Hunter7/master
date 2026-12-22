@@ -367,7 +367,8 @@
   box-sizing: border-box;
 }
 body {
-  width: 100vw;
+  width: 100%;
+  max-width: 100vw;
   z-index: var(--z-base);
   scroll-behavior: smooth;
   -webkit-overflow-scrolling: touch;
