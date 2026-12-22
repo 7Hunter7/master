@@ -109,6 +109,77 @@ export const useProjectStore = defineStore('projects', () => {
     persist()
   }
 
+  /**
+   * Экспорт всех проектов в JSON-строку.
+   * Используется для бэкапа и переноса на другое устройство.
+   */
+  function exportToJson(): string {
+    return JSON.stringify(
+      {
+        version: 1,
+        exportedAt: new Date().toISOString(),
+        projects: projects.value,
+      },
+      null,
+      2,
+    )
+  }
+
+  /**
+   * Импорт проектов из JSON-строки.
+   * @param json — содержимое файла
+   * @param mode — 'merge' (добавить новые, обновить существующие по id) | 'replace' (заменить всё)
+   * @returns количество импортированных проектов
+   */
+  function importFromJson(json: string, mode: 'merge' | 'replace' = 'merge'): number {
+    let parsed: unknown
+    try {
+      parsed = JSON.parse(json)
+    } catch {
+      throw new Error('Некорректный JSON: не удалось разобрать файл')
+    }
+
+    // Поддержка двух форматов: { projects: [...] } и просто [...]
+    let incoming: Project[]
+    if (Array.isArray(parsed)) {
+      incoming = parsed as Project[]
+    } else if (
+      parsed &&
+      typeof parsed === 'object' &&
+      'projects' in parsed &&
+      Array.isArray((parsed as { projects: unknown }).projects)
+    ) {
+      incoming = (parsed as { projects: Project[] }).projects
+    } else {
+      throw new Error('Некорректный формат: ожидается массив проектов или { projects: [...] }')
+    }
+
+    // Нормализация: числа могут прийти строками
+    const normalized: Project[] = incoming.map((p) => ({
+      ...p,
+      items: (p.items ?? []).map((i) => ({
+        ...i,
+        quantity: Number(i.quantity) || 0,
+        unitPrice: Number(i.unitPrice) || 0,
+        installPrice: Number(i.installPrice) || 0,
+      })),
+    }))
+
+    if (mode === 'replace') {
+      projects.value = normalized
+    } else {
+      // merge: обновить существующие по id, добавить новые
+      const byId = new Map(projects.value.map((p) => [p.id, p]))
+      for (const p of normalized) {
+        byId.set(p.id, p)
+      }
+      projects.value = Array.from(byId.values())
+    }
+
+    persist()
+    return normalized.length
+  }
+
   return {
     projects,
     activeProjectId,
@@ -120,5 +191,7 @@ export const useProjectStore = defineStore('projects', () => {
     addItem,
     updateItem,
     removeItem,
+    exportToJson,
+    importFromJson,
   }
 })
