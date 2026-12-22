@@ -26,7 +26,7 @@
             <span class="preview__value">{{ selectedCatalog.material }}</span>
           </div>
           <div class="preview__row">
-            <span class="preview__label">Цена мат.:</span>
+            <span class="preview__label">Материалы:</span>
             <span class="preview__value">
               {{ formatPrice(selectedCatalog.unitPrice) }} /
               {{ selectedCatalog.unit }}

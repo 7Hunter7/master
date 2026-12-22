@@ -6,7 +6,7 @@
           <th class="col-position">Позиция</th>
           <th class="col-qty">Кол-во</th>
           <th class="col-unit">Ед.</th>
-          <th class="col-price">Цена мат., ₽</th>
+          <th class="col-price">Материалы, ₽</th>
           <th class="col-install">Монтаж, ₽</th>
           <th class="col-total">Итого, ₽</th>
           <th class="col-actions"></th>
