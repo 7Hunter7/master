@@ -8,14 +8,24 @@
           {{ formatUpdated(project.updatedAt) }}
         </p>
       </div>
-      <UniversalButton
-        variant="primary"
-        left-icon="/icons/add.svg"
-        :disabled="!project"
-        @click="showAddModal = true"
-      >
-        Добавить позицию
-      </UniversalButton>
+      <div class="estimate-view__actions">
+        <UniversalButton
+          variant="secondary"
+          left-icon="/icons/printing-page.svg"
+          :disabled="!project || project.items.length === 0"
+          @click="printEstimate"
+        >
+          Печать / PDF
+        </UniversalButton>
+        <UniversalButton
+          variant="primary"
+          left-icon="/icons/add.svg"
+          :disabled="!project"
+          @click="showAddModal = true"
+        >
+          Добавить позицию
+        </UniversalButton>
+      </div>
     </header>
 
     <UniversalErrorState
@@ -82,6 +92,11 @@ function handleAdd(payload: Omit<EstimateItem, 'id' | 'projectId'>): void {
   showAddModal.value = false
 }
 
+function printEstimate(): void {
+  // Нативный диалог печати: пользователь выбирает «Сохранить как PDF»
+  window.print()
+}
+
 function formatUpdated(iso: string): string {
   const d = new Date(iso)
   if (Number.isNaN(d.getTime())) return '—'
@@ -103,7 +118,6 @@ function formatUpdated(iso: string): string {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-l);
-
   &__header {
     display: flex;
     justify-content: space-between;
@@ -111,7 +125,11 @@ function formatUpdated(iso: string): string {
     gap: var(--spacing-m);
     flex-wrap: wrap;
   }
-
+  &__actions {
+    display: flex;
+    gap: var(--spacing-s);
+    flex-wrap: wrap;
+  }
   &__title {
     font-family: var(--fontFamilyHeading);
     font-size: var(--subtitleFontSize);
@@ -119,7 +137,6 @@ function formatUpdated(iso: string): string {
     color: var(--colorTextPrimary);
     margin: 0;
   }
-
   &__meta {
     font-family: var(--fontFamilyBody);
     font-size: var(--descriptionFontSize);
