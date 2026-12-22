@@ -1,13 +1,45 @@
 <template>
   <div class="estimate-view">
     <header class="estimate-view__header">
-      <div>
-        <h1 class="estimate-view__title">{{ project?.name ?? 'Проект не выбран' }}</h1>
+      <div class="estimate-view__title-block">
+        <div v-if="project" class="estimate-view__title-row">
+          <input
+            v-if="isEditingTitle"
+            ref="titleInput"
+            v-model="draftTitle"
+            class="estimate-view__title-input"
+            @keydown.enter.prevent="commitTitle"
+            @keydown.esc.prevent="cancelTitle"
+            @blur="commitTitle"
+          />
+          <template v-else>
+            <h1
+              class="estimate-view__title"
+              title="Двойной клик — переименовать"
+              @dblclick="startTitleEdit"
+            >
+              {{ project.name }}
+            </h1>
+            <UniversalButton
+              variant="ghost"
+              size="sm"
+              minimal
+              rounded
+              left-icon="/icons/edit-pencil.svg"
+              aria-label="Переименовать проект"
+              title="Переименовать"
+              @click="startTitleEdit"
+            />
+          </template>
+        </div>
+        <h1 v-else class="estimate-view__title">Проект не выбран</h1>
+
         <p v-if="project" class="estimate-view__meta">
           Позиций: {{ project.items.length }} · Обновлён:
           {{ formatUpdated(project.updatedAt) }}
         </p>
       </div>
+
       <div class="estimate-view__actions">
         <UniversalButton
           variant="secondary"
@@ -57,7 +89,7 @@
 </template>
 
 <script setup lang="ts">
-import { ref, computed } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useProjectStore } from '@/stores/useProjectStore'
 import EstimateTable from '@/components/estimate/EstimateTable.vue'
@@ -108,6 +140,43 @@ function formatUpdated(iso: string): string {
     minute: '2-digit',
   })
 }
+
+/* ---------- Inline-edit названия в шапке ---------- */
+
+const isEditingTitle = ref(false)
+const draftTitle = ref('')
+const titleInput = ref<HTMLInputElement | null>(null)
+
+function startTitleEdit(): void {
+  if (!project.value) return
+  draftTitle.value = project.value.name
+  isEditingTitle.value = true
+  nextTick(() => {
+    titleInput.value?.focus()
+    titleInput.value?.select()
+  })
+}
+
+function cancelTitle(): void {
+  isEditingTitle.value = false
+  draftTitle.value = ''
+}
+
+function commitTitle(): void {
+  if (!isEditingTitle.value || !project.value) return
+  const name = draftTitle.value.trim()
+  if (name && name !== project.value.name) {
+    store.updateProject(project.value.id, { name })
+  }
+  isEditingTitle.value = false
+  draftTitle.value = ''
+}
+
+/** При смене активного проекта — выйти из редактирования */
+watch(project, () => {
+  isEditingTitle.value = false
+  draftTitle.value = ''
+})
 </script>
 
 <style lang="scss" scoped>
@@ -125,10 +194,13 @@ function formatUpdated(iso: string): string {
     gap: var(--spacing-m);
     flex-wrap: wrap;
   }
-  &__actions {
+  &__title-block {
+    min-width: 0;
+  }
+  &__title-row {
     display: flex;
-    gap: var(--spacing-s);
-    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--spacing-xs);
   }
   &__title {
     font-family: var(--fontFamilyHeading);
@@ -136,12 +208,33 @@ function formatUpdated(iso: string): string {
     font-weight: var(--titleFontWeight);
     color: var(--colorTextPrimary);
     margin: 0;
+    cursor: text;
+    word-break: break-word;
+  }
+  &__title-input {
+    flex: 1;
+    min-width: 0;
+    margin: 0;
+    padding: 0;
+    font-family: var(--fontFamilyHeading);
+    font-size: var(--subtitleFontSize);
+    font-weight: var(--titleFontWeight);
+    color: var(--colorTextPrimary);
+    background: transparent;
+    border: none;
+    border-bottom: 2px solid var(--colorPrimary);
+    outline: none;
   }
   &__meta {
     font-family: var(--fontFamilyBody);
     font-size: var(--descriptionFontSize);
     color: var(--colorTextTertiary);
     margin-top: var(--spacing-xxs);
+  }
+  &__actions {
+    display: flex;
+    gap: var(--spacing-s);
+    flex-wrap: wrap;
   }
 }
 </style>

@@ -47,7 +47,6 @@
         :project="project"
         @open="openProject(project.id)"
         @delete="confirmDelete(project)"
-        @rename="(name) => renameProject(project.id, name)"
       />
     </div>
 
@@ -191,10 +190,6 @@ function handleDelete(): void {
   store.deleteProject(deleteTarget.value.id)
   showDeleteModal.value = false
   deleteTarget.value = null
-}
-
-function renameProject(id: string, name: string): void {
-  store.updateProject(id, { name })
 }
 
 /* ---------- Экспорт ---------- */
