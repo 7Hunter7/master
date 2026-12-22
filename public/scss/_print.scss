@@ -1,0 +1,199 @@
+/* ========== ПЕЧАТЬ СМЕТЫ ========== */
+
+@media print {
+  /* Скрываем всё, что не нужно на бумаге */
+  .app__nav,
+  .estimate-view__actions,
+  .estimate-table .col-actions,
+  .modal-overlay,
+  .universal-empty-state,
+  .universal-error-state,
+  .universal-modal {
+    display: none !important;
+  }
+
+  /* Убираем тени, фоны, анимации — экономим краску и ускоряем печать */
+  * {
+    box-shadow: none !important;
+    text-shadow: none !important;
+    animation: none !important;
+    transition: none !important;
+  }
+
+  html,
+  body {
+    background: #fff !important;
+    color: #000 !important;
+    font-size: 11pt;
+    line-height: 1.4;
+    width: auto !important;
+  }
+
+  /* Убираем ограничения ширины/высоты — контент на всю страницу */
+  .app,
+  .app__main,
+  .estimate-view {
+    max-width: none !important;
+    width: 100% !important;
+    padding: 0 !important;
+    margin: 0 !important;
+    display: block !important;
+  }
+
+  /* Шапка проекта — компактно */
+  .estimate-view__header {
+    display: block !important;
+    margin-bottom: 8pt;
+    padding-bottom: 4pt;
+    border-bottom: 1pt solid #999;
+  }
+
+  .estimate-view__title {
+    font-size: 16pt;
+    margin: 0 0 2pt !important;
+    color: #000 !important;
+  }
+
+  .estimate-view__meta {
+    font-size: 9pt;
+    color: #555 !important;
+    margin: 0 !important;
+  }
+
+  /* Таблица сметы — с рамками, компактная */
+  .estimate-table {
+    overflow: visible !important;
+    width: 100% !important;
+  }
+
+  .estimate-table__table {
+    width: 100% !important;
+    border-collapse: collapse;
+    font-size: 9pt;
+    table-layout: fixed;
+  }
+
+  .estimate-table__table thead {
+    display: table-header-group; /* шапка повторяется на каждой странице */
+  }
+
+  .estimate-table__table th,
+  .estimate-table__table td {
+    border: 0.5pt solid #999 !important;
+    padding: 3pt 4pt !important;
+    vertical-align: top;
+    color: #000 !important;
+    background: transparent !important;
+  }
+
+  .estimate-table__table thead th {
+    background: #f0f0f0 !important;
+    -webkit-print-color-adjust: exact;
+    print-color-adjust: exact;
+    font-weight: 600;
+    text-align: left;
+  }
+
+  /* Не разрывать строку между страницами */
+  .estimate-table__row {
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  /* Колонки — фиксированные ширины для печати */
+  .estimate-table .col-position {
+    width: 40% !important;
+    min-width: 0 !important;
+  }
+  .estimate-table .col-qty {
+    width: 8% !important;
+  }
+  .estimate-table .col-unit {
+    width: 6% !important;
+    text-align: center;
+  }
+  .estimate-table .col-price {
+    width: 12% !important;
+  }
+  .estimate-table .col-install {
+    width: 12% !important;
+  }
+  .estimate-table .col-total {
+    width: 14% !important;
+    text-align: right;
+  }
+  .estimate-table .col-actions {
+    display: none !important;
+  }
+
+  /* Инпуты → текст (на бумаге нужны значения, а не поля) */
+  .estimate-table .universal-input {
+    width: 100% !important;
+  }
+
+  .estimate-table .universal-input .input-container {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    min-height: 0 !important;
+  }
+
+  .estimate-table .universal-input .input-field {
+    border: none !important;
+    background: transparent !important;
+    padding: 0 !important;
+    text-align: left !important;
+    font-size: 9pt !important;
+    color: #000 !important;
+    height: auto !important;
+    min-height: 0 !important;
+  }
+
+  .estimate-table .universal-input .input-right-content {
+    display: none !important;
+  }
+
+  /* Позиция — компактнее */
+  .position-cell {
+    display: block !important;
+  }
+  .position-cell__title {
+    font-size: 9pt;
+    font-weight: 600;
+    color: #000 !important;
+  }
+  .position-cell__material {
+    font-size: 8pt;
+    color: #555 !important;
+  }
+
+  /* Итоги — компактный блок */
+  .estimate-summary {
+    margin-top: 8pt !important;
+    padding: 6pt 8pt !important;
+    border: 0.5pt solid #999 !important;
+    background: #fff !important;
+    font-size: 10pt;
+    page-break-inside: avoid;
+    break-inside: avoid;
+  }
+
+  .estimate-summary__row {
+    color: #000 !important;
+    font-size: 10pt;
+  }
+
+  .estimate-summary__row--grand {
+    font-size: 12pt !important;
+    font-weight: 700 !important;
+    color: #000 !important;
+    padding-top: 4pt !important;
+    margin-top: 2pt !important;
+  }
+
+  /* Поля страницы */
+  @page {
+    size: A4 portrait;
+    margin: 12mm 10mm 12mm 10mm;
+  }
+}
