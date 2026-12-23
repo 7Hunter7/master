@@ -4,11 +4,19 @@
       <div>
         <h1 class="planner-view__title">Планировщик: {{ project?.name ?? 'Проект не выбран' }}</h1>
         <p v-if="project" class="planner-view__meta">
-          Помещений: {{ project.rooms.length }} · Точек: {{ project.points.length }} · Позиций в
-          смете: {{ project.items.length }}
+          Помещений: {{ project.rooms.length }} · Точек: {{ totalPoints }} · Позиций в смете:
+          {{ project.items.length }}
         </p>
       </div>
       <div class="planner-view__actions">
+        <UniversalButton
+          variant="secondary"
+          left-icon="/icons/printing-page.svg"
+          :disabled="!project || project.points.length === 0"
+          @click="exportPlan"
+        >
+          Экспорт плана
+        </UniversalButton>
         <UniversalButton
           variant="secondary"
           left-icon="/icons/refresh.svg"
@@ -39,7 +47,7 @@
       v-else-if="project.rooms.length === 0"
       icon="/icons/home.svg"
       title="Помещений пока нет"
-      description="Добавьте первое помещение (кухня, гостиная, ванная) — затем точки (розетки, выключатели, светильники)"
+      description="Добавьте первое помещение (кухня, гостиная, ванная) — затем точки"
     >
       <template #actions>
         <UniversalButton variant="primary" left-icon="/icons/add.svg" @click="openAddRoom">
@@ -79,6 +87,14 @@
               Точка
             </UniversalButton>
             <UniversalButton
+              variant="secondary"
+              size="sm"
+              left-icon="/icons/checklist.svg"
+              @click="openTemplateMenu(room)"
+            >
+              Шаблон
+            </UniversalButton>
+            <UniversalButton
               variant="ghost"
               size="sm"
               minimal
@@ -91,7 +107,7 @@
         </header>
 
         <div v-if="pointsByRoom(room.id).length === 0" class="room-card__empty">
-          Точек пока нет. Нажмите «Точка», чтобы добавить розетку, выключатель или светильник.
+          Точек пока нет. Нажмите «Точка» или «Шаблон», чтобы добавить.
         </div>
 
         <ul v-else class="room-card__points">
@@ -159,13 +175,33 @@
       @close="showAddRoomModal = false"
       @update:visible="showAddRoomModal = $event"
     >
-      <UniversalInput
-        v-model="newRoomName"
-        label="Название"
-        placeholder="Например: Кухня"
-        required
-        clearable
-      />
+      <div class="room-modal">
+        <UniversalInput
+          v-model="newRoomName"
+          label="Название"
+          placeholder="Например: Кухня"
+          required
+          clearable
+        />
+
+        <div class="room-modal__templates">
+          <p class="room-modal__templates-label">Шаблон точек (опционально)</p>
+          <div class="room-templates-grid">
+            <label
+              v-for="tpl in ROOM_TEMPLATES"
+              :key="tpl.id"
+              class="room-template"
+              :class="{ 'is-selected': newRoomTemplateId === tpl.id }"
+            >
+              <input type="radio" :value="tpl.id" v-model="newRoomTemplateId" />
+              <span class="room-template__name">{{ tpl.name }}</span>
+              <span class="room-template__count">
+                {{ tpl.items.length > 0 ? `${tpl.items.length} поз.` : 'без точек' }}
+              </span>
+            </label>
+          </div>
+        </div>
+      </div>
     </UniversalModal>
 
     <UniversalModal
@@ -185,19 +221,63 @@
           placeholder="Выберите тип"
           required
         />
-        <UniversalInput
-          v-model="newPointQuantity"
-          type="number"
-          label="Количество"
-          :min="1"
-          :step="1"
-          required
-        />
+
+        <div class="point-modal__group">
+          <UniversalCheckBox
+            v-model:state="newPointAsGroup"
+            label="Добавить как группу (например, 5 розеток в ряд)"
+            size="small"
+          />
+          <UniversalInput
+            v-model="newPointQuantity"
+            type="number"
+            label="Количество"
+            :min="1"
+            :step="1"
+            :disabled="!newPointAsGroup"
+            required
+          />
+        </div>
+
         <UniversalInput
           v-model="newPointNote"
           label="Заметка (опционально)"
           placeholder="Например: под телевизор"
         />
+      </div>
+    </UniversalModal>
+
+    <UniversalModal
+      :visible="showTemplateModal"
+      title="Добавить по шаблону"
+      :show-actions="false"
+      @close="showTemplateModal = false"
+      @update:visible="showTemplateModal = $event"
+    >
+      <div class="template-modal">
+        <p class="template-modal__hint">
+          Выберите шаблон — точки добавятся в помещение «{{ templateRoomName }}»
+        </p>
+        <div class="room-templates-grid">
+          <button
+            v-for="tpl in ROOM_TEMPLATES"
+            :key="tpl.id"
+            type="button"
+            class="room-template room-template--button"
+            :disabled="tpl.items.length === 0"
+            @click="applyTemplateToRoom(tpl)"
+          >
+            <span class="room-template__name">{{ tpl.name }}</span>
+            <span class="room-template__count">
+              {{ tpl.items.length > 0 ? `${tpl.items.length} поз.` : 'без точек' }}
+            </span>
+          </button>
+        </div>
+        <div class="template-modal__actions">
+          <UniversalButton variant="secondary" @click="showTemplateModal = false">
+            Отмена
+          </UniversalButton>
+        </div>
       </div>
     </UniversalModal>
 
@@ -216,21 +296,57 @@
         clearable
       />
     </UniversalModal>
+
+    <div class="print-only">
+      <h1>План точек: {{ project?.name }}</h1>
+      <p class="print-only__meta">
+        Дата: {{ new Date().toLocaleDateString('ru-RU') }} · Помещений:
+        {{ project?.rooms.length ?? 0 }} · Точек: {{ totalPoints }}
+      </p>
+      <table class="print-only__table">
+        <thead>
+          <tr>
+            <th>Помещение</th>
+            <th>Тип точки</th>
+            <th>Кол-во</th>
+            <th>Заметка</th>
+          </tr>
+        </thead>
+        <tbody>
+          <template v-for="room in exportData.rooms" :key="room.roomName">
+            <tr v-if="room.points.length === 0">
+              <td>{{ room.roomName }}</td>
+              <td colspan="3">—</td>
+            </tr>
+            <tr v-for="(pt, idx) in room.points" :key="idx">
+              <td v-if="idx === 0" :rowspan="room.points.length">
+                {{ room.roomName }}
+              </td>
+              <td>{{ pt.label }}</td>
+              <td>{{ pt.quantity }}</td>
+              <td>{{ pt.note ?? '—' }}</td>
+            </tr>
+          </template>
+        </tbody>
+      </table>
+    </div>
   </div>
 </template>
 
 <script setup lang="ts">
-import { computed, nextTick, ref } from 'vue'
+import { computed, nextTick, ref, watch } from 'vue'
 import { storeToRefs } from 'pinia'
 import { useProjectStore } from '@/stores/useProjectStore'
 import UniversalButton from '@/components/UI/UniversalButton.vue'
 import UniversalIcon from '@/components/UI/UniversalIcon.vue'
 import UniversalInput from '@/components/UI/UniversalInput.vue'
 import UniversalDropdown from '@/components/UI/UniversalDropdown.vue'
+import UniversalCheckBox from '@/components/UI/UniversalCheckBox.vue'
 import UniversalModal from '@/components/UI/UniversalModal.vue'
 import UniversalEmptyState from '@/components/UI/UniversalEmptyState.vue'
 import UniversalErrorState from '@/components/UI/UniversalErrorState.vue'
-import { buildEstimateFromPoints } from '@/composables/usePointsToEstimate'
+import { buildEstimateFromPoints, buildPlannerExport } from '@/composables/usePointsToEstimate'
+import { ROOM_TEMPLATES, type RoomTemplate } from '@/data/roomTemplates'
 import {
   POINT_TYPES,
   getPointTypeMeta,
@@ -243,9 +359,19 @@ import type { DropdownOption } from '@/components/UI/UniversalDropdown.vue'
 const store = useProjectStore()
 const { activeProject: project } = storeToRefs(store)
 
+/* ---------- Общие ---------- */
+const totalPoints = computed<number>(() =>
+  (project.value?.points ?? []).reduce((s, p) => s + p.quantity, 0),
+)
+
+const exportData = computed(() =>
+  project.value ? buildPlannerExport(project.value) : { rooms: [], totalPoints: 0 },
+)
+
 /* ---------- Помещения ---------- */
 const showAddRoomModal = ref(false)
 const newRoomName = ref('')
+const newRoomTemplateId = ref<string>('empty')
 
 const editingRoomId = ref<string | null>(null)
 const draftRoomName = ref('')
@@ -253,6 +379,7 @@ const roomNameInput = ref<HTMLInputElement | null>(null)
 
 function openAddRoom(): void {
   newRoomName.value = ''
+  newRoomTemplateId.value = 'empty'
   showAddRoomModal.value = true
 }
 
@@ -260,9 +387,19 @@ function handleAddRoom(): void {
   if (!project.value) return
   const name = newRoomName.value.trim()
   if (!name) return
-  store.addRoom(project.value.id, name)
+
+  const room = store.addRoom(project.value.id, name)
+
+  const tpl = ROOM_TEMPLATES.find((t) => t.id === newRoomTemplateId.value)
+  if (tpl && tpl.items.length > 0) {
+    for (const item of tpl.items) {
+      store.addPoint(project.value.id, room.id, item.type, item.quantity, item.note)
+    }
+  }
+
   showAddRoomModal.value = false
   newRoomName.value = ''
+  newRoomTemplateId.value = 'empty'
 }
 
 function startRoomNameEdit(room: Room): void {
@@ -292,7 +429,12 @@ function cancelRoomName(): void {
 
 function confirmRemoveRoom(room: Room): void {
   if (!project.value) return
-  const ok = window.confirm(`Удалить помещение «${room.name}» и все её точки?`)
+  const count = (project.value.points ?? []).filter((p) => p.roomId === room.id).length
+  const ok = window.confirm(
+    count > 0
+      ? `Удалить помещение «${room.name}» и ${count} точек?`
+      : `Удалить помещение «${room.name}»?`,
+  )
   if (!ok) return
   store.removeRoom(project.value.id, room.id)
 }
@@ -303,6 +445,7 @@ const newPointRoomId = ref<string | null>(null)
 const newPointType = ref<PointType | null>(null)
 const newPointQuantity = ref<number>(1)
 const newPointNote = ref('')
+const newPointAsGroup = ref<boolean>(false)
 
 const pointTypeOptions = computed<DropdownOption[]>(() =>
   POINT_TYPES.map((m) => ({
@@ -324,16 +467,18 @@ function openAddPoint(roomId: string): void {
   newPointType.value = null
   newPointQuantity.value = 1
   newPointNote.value = ''
+  newPointAsGroup.value = false
   showAddPointModal.value = true
 }
 
 function handleAddPoint(): void {
   if (!project.value || !newPointRoomId.value || !newPointType.value) return
+  const qty = newPointAsGroup.value ? Math.max(1, Math.floor(newPointQuantity.value || 1)) : 1
   store.addPoint(
     project.value.id,
     newPointRoomId.value,
     newPointType.value,
-    newPointQuantity.value,
+    qty,
     newPointNote.value.trim() || undefined,
   )
   showAddPointModal.value = false
@@ -349,6 +494,27 @@ function updatePointQty(point: Point, value: unknown): void {
 function removePointById(pointId: string): void {
   if (!project.value) return
   store.removePoint(project.value.id, pointId)
+}
+
+/* ---------- Шаблоны (для существующей комнаты) ---------- */
+const showTemplateModal = ref(false)
+const templateRoomId = ref<string | null>(null)
+const templateRoomName = ref('')
+
+function openTemplateMenu(room: Room): void {
+  templateRoomId.value = room.id
+  templateRoomName.value = room.name
+  showTemplateModal.value = true
+}
+
+function applyTemplateToRoom(tpl: RoomTemplate): void {
+  if (!project.value || !templateRoomId.value) return
+  for (const item of tpl.items) {
+    store.addPoint(project.value.id, templateRoomId.value, item.type, item.quantity, item.note)
+  }
+  showTemplateModal.value = false
+  templateRoomId.value = null
+  templateRoomName.value = ''
 }
 
 /* ---------- Заметка ---------- */
@@ -372,13 +538,27 @@ function handleSaveNote(): void {
   noteDraft.value = ''
 }
 
-/* ---------- Синхронизация сметы ---------- */
+/* ---------- Синхронизация / экспорт ---------- */
 function syncEstimate(): void {
   if (!project.value) return
   const newItems = buildEstimateFromPoints(project.value)
-  // Заменяем items целиком: ручные остаются, planner-позиции пересчитаны
   store.replaceItems(project.value.id, newItems)
+  window.alert(`Смета обновлена. Позиций: ${newItems.length}`)
 }
+
+function exportPlan(): void {
+  window.print()
+}
+
+/* ---------- Сброс при смене проекта ---------- */
+watch(project, () => {
+  editingRoomId.value = null
+  draftRoomName.value = ''
+  showAddRoomModal.value = false
+  showAddPointModal.value = false
+  showTemplateModal.value = false
+  showNoteModal.value = false
+})
 </script>
 
 <style lang="scss" scoped>
@@ -434,6 +614,7 @@ function syncEstimate(): void {
     padding: var(--spacing-s) var(--spacing-m);
     background: var(--colorBackgroundSecondary);
     border-bottom: var(--borderDefault);
+    flex-wrap: wrap;
   }
   &__name {
     margin: 0;
@@ -460,6 +641,7 @@ function syncEstimate(): void {
     display: flex;
     gap: var(--spacing-xs);
     flex-shrink: 0;
+    flex-wrap: wrap;
   }
   &__empty {
     padding: var(--spacing-m);
@@ -489,6 +671,7 @@ function syncEstimate(): void {
     display: flex;
     align-items: center;
     justify-content: center;
+    width: 24px;
   }
   &__main {
     flex: 1;
@@ -517,9 +700,82 @@ function syncEstimate(): void {
   }
 }
 
-.point-modal {
+.room-modal,
+.point-modal,
+.template-modal {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-m);
+}
+.room-modal__templates-label,
+.template-modal__hint {
+  font-family: var(--fontFamilyBody);
+  font-size: var(--descriptionFontSize);
+  color: var(--colorTextSecondary);
+  margin: 0;
+}
+.room-templates-grid {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(160px, 1fr));
+  gap: var(--spacing-s);
+}
+.room-template {
+  display: flex;
+  flex-direction: column;
+  gap: 2px;
+  padding: var(--spacing-s);
+  border: var(--borderDefault);
+  border-radius: var(--borderRadiusSmall);
+  background: var(--colorBackgroundSecondary);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  text-align: left;
+  font-family: var(--fontFamilyBody);
+  &:hover {
+    border-color: var(--colorPrimary);
+  }
+  &.is-selected {
+    border-color: var(--colorPrimary);
+    background: rgba(var(--colorPrimary-rgb), 0.1);
+  }
+  &--button {
+    width: 100%;
+    font: inherit;
+    color: inherit;
+    &:disabled {
+      opacity: 0.5;
+      cursor: not-allowed;
+    }
+  }
+  input[type='radio'] {
+    position: absolute;
+    opacity: 0;
+    pointer-events: none;
+  }
+  &__name {
+    font-family: var(--fontFamilyHeading);
+    font-size: var(--defaultFontSize);
+    font-weight: var(--textFontWeight);
+    color: var(--colorTextPrimary);
+  }
+  &__count {
+    font-family: var(--fontFamilyBody);
+    font-size: var(--descriptionFontSize);
+    color: var(--colorTextTertiary);
+  }
+}
+.template-modal__actions {
+  display: flex;
+  justify-content: flex-end;
+  gap: var(--spacing-s);
+  margin-top: var(--spacing-s);
+}
+.point-modal__group {
+  display: flex;
+  flex-direction: column;
+  gap: var(--spacing-s);
+}
+.print-only {
+  display: none;
 }
 </style>
