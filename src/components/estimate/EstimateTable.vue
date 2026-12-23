@@ -18,6 +18,9 @@
             <div class="position-cell">
               <span class="position-cell__title">{{ item.position }}</span>
               <span class="position-cell__material">{{ item.material }}</span>
+              <span v-if="item.roomList" class="position-cell__rooms">
+                Комнаты: {{ item.roomList }}
+              </span>
             </div>
           </td>
           <td class="col-qty">
