@@ -28,12 +28,16 @@ export interface EstimateItem {
   id: string
   projectId: string
   roomId?: string // опционально: позиция может быть общей
-  position: string // "Провод 3*2,5 мм² (на розетки)"
-  material: string // "ВВГ-Пнг(А)-LS 3х2,5..."
-  quantity: number // 75
+  position: string
+  material: string
+  quantity: number
   unit: Unit
-  unitPrice: number // 115
-  installPrice: number // 100
+  unitPrice: number
+  installPrice: number
+  /** true — позиция сгенерирована планировщиком, false/undefined — добавлена вручную */
+  isFromPlanner?: boolean
+  /** Список комнат (для отображения в таблице, если isFromPlanner) */
+  roomList?: string
   // computed:
   // materialCost = quantity * unitPrice
   // installCost = quantity * installPrice
