@@ -778,4 +778,14 @@ watch(project, () => {
 .print-only {
   display: none;
 }
+
+@media print {
+  .planner-view__header,
+  .planner-view__rooms {
+    display: none !important;
+  }
+  .print-only {
+    display: block !important;
+  }
+}
 </style>
