@@ -21,6 +21,8 @@ function loadFromStorage(): Project[] {
         unitPrice: Number(i.unitPrice) || 0,
         installPrice: Number(i.installPrice) || 0,
       })),
+      rooms: Array.isArray(p.rooms) ? p.rooms : [],
+      points: Array.isArray(p.points) ? p.points : [],
     }))
   } catch {
     return []
@@ -163,6 +165,8 @@ export const useProjectStore = defineStore('projects', () => {
         unitPrice: Number(i.unitPrice) || 0,
         installPrice: Number(i.installPrice) || 0,
       })),
+      rooms: Array.isArray(p.rooms) ? p.rooms : [],
+      points: Array.isArray(p.points) ? p.points : [],
     }))
 
     if (mode === 'replace') {
