@@ -112,6 +112,18 @@ export const useProjectStore = defineStore('projects', () => {
   }
 
   /**
+   * Заменить весь список позиций сметы.
+   * Используется планировщиком: пересчитывает items из points.
+   */
+  function replaceItems(projectId: string, items: EstimateItem[]): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    if (!project) return
+    project.items = items
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
+  /**
    * Экспорт всех проектов в JSON-строку.
    * Используется для бэкапа и переноса на другое устройство.
    */
@@ -276,6 +288,7 @@ export const useProjectStore = defineStore('projects', () => {
     addItem,
     updateItem,
     removeItem,
+    replaceItems,
     exportToJson,
     importFromJson,
     // Планировщик
