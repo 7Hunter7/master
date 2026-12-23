@@ -227,5 +227,15 @@ export const POINT_TYPES: PointTypeMeta[] = [
 ]
 
 export function getPointTypeMeta(type: PointType): PointTypeMeta {
-  return POINT_TYPES.find((m) => m.type === type) ?? POINT_TYPES[0]
+  const found = POINT_TYPES.find((m) => m.type === type)
+  if (found) return found
+  const fallback = POINT_TYPES[0]
+  if (fallback) return fallback
+  // На случай, если POINT_TYPES пуст
+  return {
+    type: 'socket_1',
+    label: 'Розетка одинарная',
+    catalogId: 'socket-1',
+    icon: '/icons/socket_1.svg',
+  }
 }

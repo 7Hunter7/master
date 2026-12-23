@@ -57,6 +57,8 @@ export const useProjectStore = defineStore('projects', () => {
       createdAt: now,
       updatedAt: now,
       items: [],
+      rooms: [],
+      points: [],
     }
     projects.value.push(project)
     persist()
