@@ -10,6 +10,14 @@
       >
         Смета: {{ store.activeProject.name }}
       </RouterLink>
+      <RouterLink
+        v-if="store.activeProject"
+        to="/planner"
+        class="app__link"
+        active-class="is-active"
+      >
+        Планировщик
+      </RouterLink>
     </nav>
 
     <main class="app__main">
@@ -39,6 +47,7 @@ const store = useProjectStore()
     border-bottom: var(--borderDefault);
     font-family: var(--fontFamilyHeading);
     font-size: var(--defaultFontSize);
+    flex-wrap: wrap;
   }
   &__link {
     padding: var(--spacing-xs) var(--spacing-s);
