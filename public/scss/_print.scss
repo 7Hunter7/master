@@ -256,7 +256,14 @@
         vertical-align: top;
         color: #000 !important;
         background: transparent !important;
-        text-align: center;
+      }
+      .col-type,
+      .col-note {
+        text-align: left !important;
+      }
+      .col-room,
+      .col-qty {
+        text-align: center !important;
       }
       thead th {
         background: #f0f0f0 !important;

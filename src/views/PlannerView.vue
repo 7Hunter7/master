@@ -315,16 +315,16 @@
         <tbody>
           <template v-for="room in exportData.rooms" :key="room.roomName">
             <tr v-if="room.points.length === 0">
-              <td>{{ room.roomName }}</td>
+              <td class="col-room">{{ room.roomName }}</td>
               <td colspan="3">—</td>
             </tr>
             <tr v-for="(pt, idx) in room.points" :key="idx">
-              <td v-if="idx === 0" :rowspan="room.points.length">
+              <td v-if="idx === 0" :rowspan="room.points.length" class="col-room">
                 {{ room.roomName }}
               </td>
-              <td>{{ pt.label }}</td>
-              <td>{{ pt.quantity }}</td>
-              <td>{{ pt.note ?? '—' }}</td>
+              <td class="col-type">{{ pt.label }}</td>
+              <td class="col-qty">{{ pt.quantity }}</td>
+              <td class="col-note">{{ pt.note ?? '—' }}</td>
             </tr>
           </template>
         </tbody>
