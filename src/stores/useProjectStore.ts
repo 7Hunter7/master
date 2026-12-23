@@ -1,6 +1,6 @@
 import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
-import type { Project, EstimateItem } from '@/types/estimate'
+import type { Project, EstimateItem, Room, PointType, Point } from '@/types/estimate'
 /*
 Замечание по crypto.randomUUID(): поддерживается во всех современных браузерах (Chrome 92+, Firefox 95+, Safari 15.4+). 
 Если нужна поддержка старых — заменитm на nanoid.
@@ -180,6 +180,87 @@ export const useProjectStore = defineStore('projects', () => {
     return normalized.length
   }
 
+  /* ========== ПЛАНИРОВЩИК ========== */
+
+  function addRoom(projectId: string, name: string): Room {
+    const project = projects.value.find((p) => p.id === projectId)
+    if (!project) throw new Error(`Project ${projectId} not found`)
+
+    // Миграция: если project.rooms не было (старые данные из localStorage) — создаём
+    if (!project.rooms) project.rooms = []
+
+    const room: Room = {
+      id: crypto.randomUUID(),
+      projectId,
+      name: name.trim() || 'Помещение',
+    }
+    project.rooms.push(room)
+    project.updatedAt = new Date().toISOString()
+    persist()
+    return room
+  }
+
+  function renameRoom(projectId: string, roomId: string, name: string): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    const room = project?.rooms?.find((r) => r.id === roomId)
+    if (!project || !room) return
+    room.name = name.trim() || room.name
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
+  function removeRoom(projectId: string, roomId: string): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    if (!project) return
+    project.rooms = (project.rooms ?? []).filter((r) => r.id !== roomId)
+    // Удаляем точки этой комнаты
+    project.points = (project.points ?? []).filter((pt) => pt.roomId !== roomId)
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
+  function addPoint(
+    projectId: string,
+    roomId: string,
+    type: PointType,
+    quantity = 1,
+    note?: string,
+  ): Point {
+    const project = projects.value.find((p) => p.id === projectId)
+    if (!project) throw new Error(`Project ${projectId} not found`)
+    if (!project.points) project.points = []
+
+    const point: Point = {
+      id: crypto.randomUUID(),
+      projectId,
+      roomId,
+      type,
+      quantity: Math.max(1, Math.floor(quantity)),
+      note,
+    }
+    project.points.push(point)
+    project.updatedAt = new Date().toISOString()
+    persist()
+    return point
+  }
+
+  function updatePoint(projectId: string, pointId: string, patch: Partial<Point>): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    const point = project?.points?.find((pt) => pt.id === pointId)
+    if (!project || !point) return
+    Object.assign(point, patch)
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
+  function removePoint(projectId: string, pointId: string): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    if (!project) return
+    project.points = (project.points ?? []).filter((pt) => pt.id !== pointId)
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
   return {
     projects,
     activeProjectId,
@@ -193,5 +274,12 @@ export const useProjectStore = defineStore('projects', () => {
     removeItem,
     exportToJson,
     importFromJson,
+    // Планировщик
+    addRoom,
+    renameRoom,
+    removeRoom,
+    addPoint,
+    updatePoint,
+    removePoint,
   }
 })
