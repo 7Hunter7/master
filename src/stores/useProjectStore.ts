@@ -279,6 +279,33 @@ export const useProjectStore = defineStore('projects', () => {
     persist()
   }
 
+  /**
+   * Обновить координаты точки на плане (см).
+   * Если передать null — сбросить координаты (точка станет «неразмещённой»).
+   */
+  function updatePointPosition(
+    projectId: string,
+    pointId: string,
+    x: number | null,
+    y: number | null,
+  ): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    const point = project?.points?.find((pt) => pt.id === pointId)
+    if (!project || !point) return
+
+    if (x === null || y === null) {
+      delete point.x
+      delete point.y
+    } else {
+      // Округляем до 5 см — сетка 50 см, шаг 5 см для точности
+      point.x = Math.round(x / 5) * 5
+      point.y = Math.round(y / 5) * 5
+    }
+
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
   return {
     projects,
     activeProjectId,
