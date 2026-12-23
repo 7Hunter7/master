@@ -508,7 +508,6 @@ function syncEstimate(): void {
     color: var(--colorTextTertiary);
   }
   &__qty {
-    width: 100px;
     flex-shrink: 0;
   }
   &__actions {
