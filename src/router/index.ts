@@ -17,6 +17,12 @@ const router = createRouter({
       meta: { title: 'Смета' },
     },
     {
+      path: '/planner',
+      name: 'planner',
+      component: () => import('@/views/PlannerView.vue'),
+      meta: { title: 'Планировщик' },
+    },
+    {
       // Редирект на главную для несуществующих маршрутов
       path: '/:pathMatch(.*)*',
       redirect: '/',
@@ -25,7 +31,7 @@ const router = createRouter({
 })
 
 router.beforeEach((to) => {
-  if (to.name === 'estimate') {
+  if (to.name === 'estimate' || to.name === 'planner') {
     const store = useProjectStore()
     if (!store.activeProject) {
       return { name: 'projects' }
