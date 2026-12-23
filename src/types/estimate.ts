@@ -75,6 +75,9 @@ export interface Point {
   quantity: number
   /** Опциональная заметка: «под телевизор», «у входа» */
   note?: string
+  /** Координаты на плане (от левого верхнего угла). Опционально — старые точки без координат. */
+  x?: number
+  y?: number
 }
 
 export interface Project {
