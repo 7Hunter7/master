@@ -149,7 +149,7 @@ import UniversalIcon from '@/components/UI/UniversalIcon.vue'
  * @example
  * <UniversalInput v-model="name" label="Имя" required />
  * <UniversalInput v-model="email" type="email" left-icon="/icons/email.svg" />
- * <UniversalInput v-model="qty" type="number" :min="0" suffix="шт" />
+ * <UniversalInput v-model="qty" type="number" :min="0" suffix="шт." />
  * <UniversalInput v-model="sel" type="select" :options="options" />
  */
 

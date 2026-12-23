@@ -1,28 +1,5 @@
 // Project → Room → Point → EstimateItem
-export type Unit = 'м' | 'шт' | 'уп'
-
-export interface Project {
-  id: string
-  name: string // "Квартира Ивановых"
-  createdAt: string
-  updatedAt: string
-  items: EstimateItem[]
-}
-
-export interface Room {
-  id: string
-  projectId: string
-  name: string // "Кухня", "Гостиная"
-  // В MVP: только имя, координаты/размеры — этап 2
-}
-
-export interface Point {
-  id: string
-  roomId: string
-  type: PointType // 'socket_single' | 'socket_double' | 'switch_1' | 'light' | ...
-  quantity: number
-  // В MVP: Point используется как "единица установки", не привязанная к координатам
-}
+export type Unit = 'м' | 'шт.' | 'уп.'
 
 export interface EstimateItem {
   id: string
@@ -198,6 +175,12 @@ export const POINT_TYPES: PointTypeMeta[] = [
     label: 'Распред. коробка',
     catalogId: 'junction-box',
     icon: '/icons/junction_box.svg',
+  },
+  {
+    type: 'breaker_6a',
+    label: 'Автомат 6А',
+    catalogId: 'breaker-6a',
+    icon: '/icons/breaker_10a.svg',
   },
   {
     type: 'breaker_10a',
