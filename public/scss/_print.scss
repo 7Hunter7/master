@@ -249,8 +249,6 @@
       width: 100% !important;
       border-collapse: collapse;
       font-size: 9pt;
-      table-layout: fixed;
-      page-break-inside: auto;
       th,
       td {
         border: 0.5pt solid #999 !important;
@@ -258,7 +256,7 @@
         vertical-align: top;
         color: #000 !important;
         background: transparent !important;
-        text-align: left;
+        text-align: center;
       }
       thead th {
         background: #f0f0f0 !important;
@@ -273,23 +271,19 @@
         page-break-inside: avoid;
         break-inside: avoid;
       }
-      /* Колонки: Помещение 25%, Тип 35%, Кол-во 10%, Заметка 30% */
-      th:nth-child(1),
-      td:nth-child(1) {
-        width: 25% !important;
+      /* Колонки: Помещение 20%, Тип 35%, Кол-во 10%, Заметка 35% */
+      thead th:nth-child(1) {
+        width: 20%;
       }
-      th:nth-child(2),
-      td:nth-child(2) {
-        width: 35% !important;
+      thead th:nth-child(2) {
+        width: 35%;
       }
-      th:nth-child(3),
-      td:nth-child(3) {
-        width: 10% !important;
+      thead th:nth-child(3) {
+        width: 10%;
         text-align: center;
       }
-      th:nth-child(4),
-      td:nth-child(4) {
-        width: 30% !important;
+      thead th:nth-child(4) {
+        width: 35%;
       }
     }
   }
