@@ -784,8 +784,5 @@ watch(project, () => {
   .planner-view__rooms {
     display: none !important;
   }
-  .print-only {
-    display: block !important;
-  }
 }
 </style>
