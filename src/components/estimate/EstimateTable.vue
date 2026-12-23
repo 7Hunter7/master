@@ -202,6 +202,11 @@ function onRemove(id: string): void {
     font-size: var(--descriptionFontSize);
     color: var(--colorTextTertiary);
   }
+  &__rooms {
+    font-size: var(--descriptionFontSize);
+    color: var(--colorPrimary);
+    font-weight: var(--textFontWeight);
+  }
 }
 
 .total-value {
