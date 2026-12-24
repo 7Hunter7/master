@@ -306,6 +306,52 @@ export const useProjectStore = defineStore('projects', () => {
     persist()
   }
 
+  /**
+   * Установить/обновить прямоугольник комнаты на плане (см).
+   */
+  function updateRoomRect(
+    projectId: string,
+    roomId: string,
+    rect: { x: number; y: number; width: number; height: number } | null,
+  ): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    const room = project?.rooms?.find((r) => r.id === roomId)
+    if (!project || !room) return
+
+    if (rect === null) {
+      delete room.x
+      delete room.y
+      delete room.width
+      delete room.height
+    } else {
+      room.x = Math.round(rect.x / 5) * 5
+      room.y = Math.round(rect.y / 5) * 5
+      room.width = Math.round(rect.width / 5) * 5
+      room.height = Math.round(rect.height / 5) * 5
+    }
+
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
+  /**
+   * Установить цвет комнаты (hex). null — сбросить.
+   */
+  function updateRoomColor(projectId: string, roomId: string, color: string | null): void {
+    const project = projects.value.find((p) => p.id === projectId)
+    const room = project?.rooms?.find((r) => r.id === roomId)
+    if (!project || !room) return
+
+    if (color === null) {
+      delete room.color
+    } else {
+      room.color = color
+    }
+
+    project.updatedAt = new Date().toISOString()
+    persist()
+  }
+
   return {
     projects,
     activeProjectId,
@@ -319,6 +365,8 @@ export const useProjectStore = defineStore('projects', () => {
     removeItem,
     replaceItems,
     updatePointPosition,
+    updateRoomRect,
+    updateRoomColor,
     exportToJson,
     importFromJson,
     // Планировщик
