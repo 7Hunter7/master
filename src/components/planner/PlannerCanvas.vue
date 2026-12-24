@@ -4,6 +4,27 @@
       <UniversalButton
         variant="secondary"
         size="sm"
+        :active="tool === 'select'"
+        left-icon="/icons/filter-search.svg"
+        @click="setTool('select')"
+      >
+        Выбор
+      </UniversalButton>
+      <UniversalButton
+        variant="secondary"
+        size="sm"
+        :active="tool === 'draw-room'"
+        left-icon="/icons/grid.svg"
+        @click="setTool('draw-room')"
+      >
+        Комната
+      </UniversalButton>
+
+      <span class="planner-canvas__divider" />
+
+      <UniversalButton
+        variant="secondary"
+        size="sm"
         minimal
         rounded
         left-icon="/icons/zoom-out.svg"
@@ -34,6 +55,7 @@
     <svg
       ref="svgEl"
       class="planner-canvas__svg"
+      :class="{ 'is-drawing': tool === 'draw-room' }"
       :viewBox="viewBox"
       preserveAspectRatio="xMidYMid meet"
       @pointerdown="onCanvasPointerDown"
@@ -83,6 +105,33 @@
         class="planner-canvas__bg"
       />
 
+      <RoomRect
+        v-for="room in placedRooms"
+        :key="room.id"
+        :x="room.x ?? 0"
+        :y="room.y ?? 0"
+        :width="room.width ?? 0"
+        :height="room.height ?? 0"
+        :name="room.name"
+        :color="room.color ?? defaultRoomColor(room)"
+        :selected="selectedRoomId === room.id"
+        :drawing="false"
+        :show-handles="selectedRoomId === room.id"
+        @pointer-down="(e) => onRoomPointerDown(room, e)"
+        @dblclick="$emit('edit-room', room)"
+        @handle-pointer-down="(handleId, e) => onRoomHandlePointerDown(room, handleId, e)"
+      />
+
+      <rect
+        v-if="drawingRect"
+        :x="drawingRect.x"
+        :y="drawingRect.y"
+        :width="drawingRect.width"
+        :height="drawingRect.height"
+        class="planner-canvas__preview"
+        vector-effect="non-scaling-stroke"
+      />
+
       <PointMarker
         v-for="point in placedPoints"
         :key="point.id"
@@ -90,15 +139,14 @@
         :x="point.x ?? 0"
         :y="point.y ?? 0"
         :dragging="draggingId === point.id"
-        :selected="selectedId === point.id"
+        :selected="selectedPointId === point.id"
         @pointer-down="(e) => onPointPointerDown(point, e)"
         @dblclick="$emit('edit-point', point)"
       />
     </svg>
 
-    <div v-if="placedPoints.length === 0" class="planner-canvas__hint">
-      Точек с координатами пока нет. Разместите точки из списка слева (или нажмите «Разместить
-      все»).
+    <div v-if="tool === 'draw-room'" class="planner-canvas__tool-hint">
+      Зажмите левую кнопку мыши и проведите прямоугольник — это будет комната
     </div>
   </div>
 </template>
@@ -106,12 +154,15 @@
 <script setup lang="ts">
 import { computed, ref } from 'vue'
 import PointMarker from '@/components/planner/PointMarker.vue'
+import RoomRect from '@/components/planner/RoomRect.vue'
 import UniversalButton from '@/components/UI/UniversalButton.vue'
-import type { Point } from '@/types/estimate'
+import { getRoomColorByIndex } from '@/composables/useRoomColors'
+import type { Point, Room } from '@/types/estimate'
 
 /**
  * SVG-холст для планировщика.
  * - Сетка 50 см (1 клетка), крупная — 250 см (5 клеток).
+ * - Комнаты (прямоугольники)
  * - Координаты в сантиметрах, от левого верхнего угла.
  * - Drag-and-drop через pointer events.
  * - Zoom колёсиком / кнопками (меняет viewBox).
@@ -120,12 +171,22 @@ import type { Point } from '@/types/estimate'
 const props = defineProps<{
   /** Все точки проекта (с координатами и без) */
   points: Point[]
+  rooms: Room[]
 }>()
 
 const emit = defineEmits<{
   (e: 'move-point', pointId: string, x: number, y: number): void
   (e: 'edit-point', point: Point): void
+  (e: 'edit-room', room: Room): void
   (e: 'select-point', pointId: string | null): void
+  (e: 'select-room', roomId: string | null): void
+  (e: 'draw-room', rect: { x: number; y: number; width: number; height: number }): void
+  (e: 'move-room', roomId: string, x: number, y: number): void
+  (
+    e: 'resize-room',
+    roomId: string,
+    rect: { x: number; y: number; width: number; height: number },
+  ): void
 }>()
 
 /* ---------- Константы ---------- */
@@ -140,6 +201,8 @@ const CANVAS_HEIGHT = 800
 
 const svgEl = ref<SVGSVGElement | null>(null)
 
+type Tool = 'select' | 'draw-room'
+const tool = ref<Tool>('select')
 /** Zoom: 1 = весь холст влезает */
 const zoom = ref<number>(1)
 
@@ -151,10 +214,21 @@ const panY = ref<number>(0)
 const draggingId = ref<string | null>(null)
 const dragOffset = ref<{ dx: number; dy: number }>({ dx: 0, dy: 0 })
 
-/** Выбранная точка */
-const selectedId = ref<string | null>(null)
+// Drag комнаты
+const draggingRoomId = ref<string | null>(null)
+const roomDragOffset = ref<{ dx: number; dy: number }>({ dx: 0, dy: 0 })
 
-/** Drag фона (панорама) */
+// Ресайз комнаты (за ручку)
+const resizingRoomId = ref<string | null>(null)
+const resizeHandle = ref<string | null>(null)
+const resizeOriginal = ref<{ x: number; y: number; width: number; height: number } | null>(null)
+
+// Рисование комнаты
+const isDrawing = ref(false)
+const drawStart = ref<{ x: number; y: number } | null>(null)
+const drawCurrent = ref<{ x: number; y: number } | null>(null)
+
+// Панорама
 const isPanning = ref(false)
 const panStart = ref<{ x: number; y: number; panX: number; panY: number }>({
   x: 0,
@@ -163,22 +237,47 @@ const panStart = ref<{ x: number; y: number; panX: number; panY: number }>({
   panY: 0,
 })
 
+// Выбор
+const selectedPointId = ref<string | null>(null)
+const selectedRoomId = ref<string | null>(null)
+
 /* ---------- Computed ---------- */
 /** Точки с координатами */
 const placedPoints = computed<Point[]>(() =>
   props.points.filter((p) => p.x !== undefined && p.y !== undefined),
 )
 
+const placedRooms = computed<Room[]>(() =>
+  props.rooms.filter(
+    (r) =>
+      r.x !== undefined && r.y !== undefined && r.width !== undefined && r.height !== undefined,
+  ),
+)
+
 /** viewBox с учётом zoom и панорамы */
 const viewBox = computed<string>(() => {
   const w = CANVAS_WIDTH / zoom.value
   const h = CANVAS_HEIGHT / zoom.value
-  const x = panX.value
-  const y = panY.value
-  return `${x} ${y} ${w} ${h}`
+  return `${panX.value} ${panY.value} ${w} ${h}`
 })
 
-/* ---------- Zoom ---------- */
+/** Превью рисования — нормализованный прямоугольник */
+const drawingRect = computed<{ x: number; y: number; width: number; height: number } | null>(() => {
+  if (!isDrawing.value || !drawStart.value || !drawCurrent.value) return null
+  const x = Math.min(drawStart.value.x, drawCurrent.value.x)
+  const y = Math.min(drawStart.value.y, drawCurrent.value.y)
+  const width = Math.abs(drawCurrent.value.x - drawStart.value.x)
+  const height = Math.abs(drawCurrent.value.y - drawStart.value.y)
+  return { x, y, width, height }
+})
+
+/** Цвет по умолчанию для комнаты (если не задан) — по индексу */
+function defaultRoomColor(room: Room): string {
+  const idx = props.rooms.findIndex((r) => r.id === room.id)
+  return getRoomColorByIndex(idx >= 0 ? idx : 0)
+}
+
+/* ---------- Zoom / pan ---------- */
 function zoomIn(): void {
   const next = Math.min(4, zoom.value * 1.25)
   zoomTo(next)
@@ -246,9 +345,20 @@ function clientToSvg(clientX: number, clientY: number): { x: number; y: number }
   return { x, y }
 }
 
-/* ---------- Pointer events ---------- */
+/* ---------- Инструменты ---------- */
+function setTool(next: Tool): void {
+  tool.value = next
+  if (next === 'draw-room') {
+    selectedPointId.value = null
+    selectedRoomId.value = null
+  }
+}
+
+/* ---------- Pointer: точка ---------- */
 function onPointPointerDown(point: Point, event: PointerEvent): void {
   if (event.button !== 0) return
+  if (tool.value === 'draw-room') return // в режиме рисования — пропускаем
+
   event.preventDefault()
 
   const pt = clientToSvg(event.clientX, event.clientY)
@@ -260,17 +370,65 @@ function onPointPointerDown(point: Point, event: PointerEvent): void {
     dy: pt.y - (point.y ?? 0),
   }
 
-  selectedId.value = point.id
+  selectedPointId.value = point.id
+  selectedRoomId.value = null
   emit('select-point', point.id)
-
+  emit('select-room', null)
   ;(event.target as Element).setPointerCapture?.(event.pointerId)
 }
 
+/* ---------- Pointer: комната ---------- */
+function onRoomPointerDown(room: Room, event: PointerEvent): void {
+  if (event.button !== 0) return
+  if (tool.value === 'draw-room') return
+
+  event.preventDefault()
+  const pt = clientToSvg(event.clientX, event.clientY)
+  if (!pt) return
+
+  draggingRoomId.value = room.id
+  roomDragOffset.value = { dx: pt.x - (room.x ?? 0), dy: pt.y - (room.y ?? 0) }
+  selectedRoomId.value = room.id
+  selectedPointId.value = null
+  emit('select-room', room.id)
+  emit('select-point', null)
+  ;(event.target as Element).setPointerCapture?.(event.pointerId)
+}
+
+function onRoomHandlePointerDown(room: Room, handleId: string, event: PointerEvent): void {
+  if (event.button !== 0) return
+  event.preventDefault()
+  event.stopPropagation()
+
+  resizingRoomId.value = room.id
+  resizeHandle.value = handleId
+  resizeOriginal.value = {
+    x: room.x ?? 0,
+    y: room.y ?? 0,
+    width: room.width ?? 0,
+    height: room.height ?? 0,
+  }
+  ;(event.target as Element).setPointerCapture?.(event.pointerId)
+}
+
+/* ---------- Pointer: фон ---------- */
 function onCanvasPointerDown(event: PointerEvent): void {
   if (event.button !== 0) return
-  // Клик по фону — снимаем выделение и начинаем панораму
-  selectedId.value = null
+  if (tool.value === 'draw-room') {
+    // Начинаем рисование
+    const pt = clientToSvg(event.clientX, event.clientY)
+    if (!pt) return
+    isDrawing.value = true
+    drawStart.value = { x: pt.x, y: pt.y }
+    drawCurrent.value = { x: pt.x, y: pt.y }
+    ;(event.target as Element).setPointerCapture?.(event.pointerId)
+    return
+  }
+  // Select: снимаем выделение и начинаем панораму
+  selectedPointId.value = null
+  selectedRoomId.value = null
   emit('select-point', null)
+  emit('select-room', null)
 
   isPanning.value = true
   panStart.value = {
@@ -282,8 +440,15 @@ function onCanvasPointerDown(event: PointerEvent): void {
   ;(event.target as Element).setPointerCapture?.(event.pointerId)
 }
 
+/* ---------- Pointer: движение ---------- */
 function onCanvasPointerMove(event: PointerEvent): void {
-  // Drag точки
+  // 1. Рисование комнаты
+  if (isDrawing.value) {
+    const pt = clientToSvg(event.clientX, event.clientY)
+    if (pt) drawCurrent.value = { x: pt.x, y: pt.y }
+    return
+  }
+  // 2. Drag точки
   if (draggingId.value) {
     const pt = clientToSvg(event.clientX, event.clientY)
     if (!pt) return
@@ -295,7 +460,59 @@ function onCanvasPointerMove(event: PointerEvent): void {
     return
   }
 
-  // Панорама фона
+  // 3. Drag комнаты
+  if (draggingRoomId.value) {
+    const pt = clientToSvg(event.clientX, event.clientY)
+    if (!pt) return
+    const room = props.rooms.find((r) => r.id === draggingRoomId.value)
+    if (!room) return
+    const x = Math.round((pt.x - roomDragOffset.value.dx) / 5) * 5
+    const y = Math.round((pt.y - roomDragOffset.value.dy) / 5) * 5
+    emit('move-room', draggingRoomId.value, x, y)
+    return
+  }
+
+  // 4. Ресайз комнаты
+  if (resizingRoomId.value && resizeOriginal.value && resizeHandle.value) {
+    const pt = clientToSvg(event.clientX, event.clientY)
+    if (!pt) return
+    const orig = resizeOriginal.value
+    let { x, y, width, height } = orig
+
+    // Для простоты — только 4 угла (nw, ne, se, sw).
+    // Для остальных ручек — не ресайзим (просто игнорируем).
+    switch (resizeHandle.value) {
+      case 'nw':
+        x = Math.round(pt.x / 5) * 5
+        y = Math.round(pt.y / 5) * 5
+        width = orig.x + orig.width - x
+        height = orig.y + orig.height - y
+        break
+      case 'ne':
+        y = Math.round(pt.y / 5) * 5
+        width = Math.round((pt.x - orig.x) / 5) * 5
+        height = orig.y + orig.height - y
+        break
+      case 'se':
+        width = Math.round((pt.x - orig.x) / 5) * 5
+        height = Math.round((pt.y - orig.y) / 5) * 5
+        break
+      case 'sw':
+        x = Math.round(pt.x / 5) * 5
+        width = orig.x + orig.width - x
+        height = Math.round((pt.y - orig.y) / 5) * 5
+        break
+      default:
+        return
+    }
+    // Минимальный размер — 50 см
+    if (width < 50 || height < 50) return
+
+    emit('resize-room', resizingRoomId.value, { x, y, width, height })
+    return
+  }
+
+  // 5. Панорама
   if (isPanning.value) {
     const svg = svgEl.value
     if (!svg) return
@@ -312,10 +529,38 @@ function onCanvasPointerMove(event: PointerEvent): void {
   }
 }
 
+/* ---------- Pointer: отпускание ---------- */
 function onCanvasPointerUp(): void {
+  // 1. Завершение рисования
+  if (isDrawing.value) {
+    isDrawing.value = false
+    if (drawStart.value && drawCurrent.value) {
+      const x = Math.round(Math.min(drawStart.value.x, drawCurrent.value.x) / 5) * 5
+      const y = Math.round(Math.min(drawStart.value.y, drawCurrent.value.y) / 5) * 5
+      const width = Math.round(Math.abs(drawCurrent.value.x - drawStart.value.x) / 5) * 5
+      const height = Math.round(Math.abs(drawCurrent.value.y - drawStart.value.y) / 5) * 5
+      if (width >= 50 && height >= 50) {
+        emit('draw-room', { x, y, width, height })
+      }
+    }
+    drawStart.value = null
+    drawCurrent.value = null
+    // Остаёмся в режиме рисования — можно нарисовать ещё комнату
+    return
+  }
+  // 2. Сброс drag
   if (draggingId.value) {
     draggingId.value = null
     dragOffset.value = { dx: 0, dy: 0 }
+  }
+  if (draggingRoomId.value) {
+    draggingRoomId.value = null
+    roomDragOffset.value = { dx: 0, dy: 0 }
+  }
+  if (resizingRoomId.value) {
+    resizingRoomId.value = null
+    resizeHandle.value = null
+    resizeOriginal.value = null
   }
   if (isPanning.value) {
     isPanning.value = false
@@ -337,10 +582,20 @@ function onCanvasPointerUp(): void {
     height: 100%;
     display: block;
     cursor: grab;
-    touch-action: none; /* отключаем нативный скролл на touch */
+    touch-action: none;
+    &.is-drawing {
+      cursor: crosshair;
+    }
   }
   &__bg {
     cursor: grab;
+  }
+  &__preview {
+    fill: rgba(var(--colorPrimary-rgb), 0.15);
+    stroke: var(--colorPrimary);
+    stroke-width: 2;
+    stroke-dasharray: 4 4;
+    pointer-events: none;
   }
   &__toolbar {
     position: absolute;
@@ -355,6 +610,14 @@ function onCanvasPointerUp(): void {
     padding: var(--spacing-xxs);
     box-shadow: var(--boxShadow);
     z-index: 10;
+    flex-wrap: wrap;
+    max-width: calc(100% - var(--spacing-s) * 2);
+  }
+  &__divider {
+    width: 1px;
+    height: 24px;
+    background: var(--colorBorderDefault);
+    margin: 0 var(--spacing-xxs);
   }
   &__zoom {
     font-family: var(--fontFamilyBody);
@@ -363,7 +626,7 @@ function onCanvasPointerUp(): void {
     min-width: 44px;
     text-align: center;
   }
-  &__hint {
+  &__tool-hint {
     position: absolute;
     bottom: var(--spacing-m);
     left: 50%;
@@ -374,8 +637,9 @@ function onCanvasPointerUp(): void {
     border-radius: var(--borderRadiusSmall);
     font-family: var(--fontFamilyBody);
     font-size: var(--descriptionFontSize);
-    color: var(--colorTextTertiary);
+    color: var(--colorTextSecondary);
     pointer-events: none;
+    box-shadow: var(--boxShadowLite);
   }
 }
 </style>
