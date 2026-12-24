@@ -33,35 +33,8 @@
         >
           Добавить помещение
         </UniversalButton>
-        <UniversalButton
-          variant="secondary"
-          left-icon="/icons/grid.svg"
-          :disabled="!project || project.points.length === 0"
-          @click="placeAllPoints"
-        >
-          Разместить все
-        </UniversalButton>
       </div>
     </header>
-
-    <div class="planner-view__tabs">
-      <button
-        type="button"
-        class="planner-tab"
-        :class="{ 'is-active': activeTab === 'list' }"
-        @click="activeTab = 'list'"
-      >
-        Список
-      </button>
-      <button
-        type="button"
-        class="planner-tab"
-        :class="{ 'is-active': activeTab === 'canvas' }"
-        @click="activeTab = 'canvas'"
-      >
-        Холст
-      </button>
-    </div>
 
     <UniversalErrorState
       v-if="!project"
@@ -83,123 +56,166 @@
       </template>
     </UniversalEmptyState>
 
-    <div v-if="activeTab === 'list'" class="planner-view__rooms">
-      <section v-for="room in project.rooms" :key="room.id" class="room-card">
-        <header class="room-card__header">
-          <input
-            v-if="editingRoomId === room.id"
-            ref="roomNameInput"
-            v-model="draftRoomName"
-            class="room-card__name-input"
-            @keydown.enter.prevent="commitRoomName(room)"
-            @keydown.esc.prevent="cancelRoomName"
-            @blur="commitRoomName(room)"
-          />
-          <h2
-            v-else
-            class="room-card__name"
-            title="Двойной клик — переименовать"
-            @dblclick="startRoomNameEdit(room)"
-          >
-            {{ room.name }}
-          </h2>
+    <template v-else>
+      <div class="planner-view__tabs">
+        <button
+          type="button"
+          class="planner-tab"
+          :class="{ 'is-active': activeTab === 'list' }"
+          @click="activeTab = 'list'"
+        >
+          Список
+        </button>
+        <button
+          type="button"
+          class="planner-tab"
+          :class="{ 'is-active': activeTab === 'canvas' }"
+          @click="activeTab = 'canvas'"
+        >
+          Холст
+        </button>
+      </div>
 
-          <div class="room-card__header-actions">
-            <UniversalButton
-              variant="secondary"
-              size="sm"
-              left-icon="/icons/add.svg"
-              @click="openAddPoint(room.id)"
-            >
-              Точка
-            </UniversalButton>
-            <UniversalButton
-              variant="secondary"
-              size="sm"
-              left-icon="/icons/checklist.svg"
-              @click="openTemplateMenu(room)"
-            >
-              Шаблон
-            </UniversalButton>
-            <UniversalButton
-              variant="ghost"
-              size="sm"
-              minimal
-              rounded
-              left-icon="/icons/close.svg"
-              aria-label="Удалить помещение"
-              @click="confirmRemoveRoom(room)"
+      <div v-if="activeTab === 'list'" class="planner-view__rooms">
+        <section v-for="room in project.rooms" :key="room.id" class="room-card">
+          <header class="room-card__header">
+            <input
+              v-if="editingRoomId === room.id"
+              ref="roomNameInput"
+              v-model="draftRoomName"
+              class="room-card__name-input"
+              @keydown.enter.prevent="commitRoomName(room)"
+              @keydown.esc.prevent="cancelRoomName"
+              @blur="commitRoomName(room)"
             />
-          </div>
-        </header>
+            <h2
+              v-else
+              class="room-card__name"
+              title="Двойной клик — переименовать"
+              @dblclick="startRoomNameEdit(room)"
+            >
+              {{ room.name }}
+            </h2>
 
-        <div v-if="pointsByRoom(room.id).length === 0" class="room-card__empty">
-          Точек пока нет. Нажмите «Точка» или «Шаблон», чтобы добавить.
-        </div>
-
-        <ul v-else class="room-card__points">
-          <li v-for="point in pointsByRoom(room.id)" :key="point.id" class="point-row">
-            <div class="point-row__icon">
-              <UniversalIcon
-                :icon="getPointMeta(point.type).icon"
-                :size="20"
-                :hover-effect="false"
-                color="var(--colorTextSecondary)"
-              />
-            </div>
-
-            <div class="point-row__main">
-              <span class="point-row__label">
-                {{ getPointMeta(point.type).label }}
-              </span>
-              <span v-if="point.note" class="point-row__note">
-                {{ point.note }}
-              </span>
-            </div>
-
-            <div class="point-row__qty">
-              <UniversalInput
-                :model-value="point.quantity"
-                type="number"
-                size="sm"
-                :min="1"
-                :step="1"
-                @update:model-value="(v) => updatePointQty(point, v)"
-              />
-            </div>
-
-            <div class="point-row__actions">
+            <div class="room-card__header-actions">
               <UniversalButton
-                variant="ghost"
+                variant="secondary"
                 size="sm"
-                minimal
-                rounded
-                left-icon="/icons/edit-pencil.svg"
-                aria-label="Заметка"
-                @click="openNoteEdit(point)"
-              />
+                left-icon="/icons/add.svg"
+                @click="openAddPoint(room.id)"
+              >
+                Точка
+              </UniversalButton>
+              <UniversalButton
+                variant="secondary"
+                size="sm"
+                left-icon="/icons/checklist.svg"
+                @click="openTemplateMenu(room)"
+              >
+                Шаблон
+              </UniversalButton>
               <UniversalButton
                 variant="ghost"
                 size="sm"
                 minimal
                 rounded
                 left-icon="/icons/close.svg"
-                aria-label="Удалить точку"
-                @click="removePointById(point.id)"
+                aria-label="Удалить помещение"
+                @click="confirmRemoveRoom(room)"
               />
             </div>
-          </li>
-        </ul>
-      </section>
-    </div>
+          </header>
 
-    <PlannerCanvas
-      v-else
-      :points="project?.points ?? []"
-      @move-point="handleMovePoint"
-      @edit-point="openNoteEdit"
-      @select-point="selectedPointId = $event"
-    />
+          <div v-if="pointsByRoom(room.id).length === 0" class="room-card__empty">
+            Точек пока нет. Нажмите «Точка» или «Шаблон», чтобы добавить.
+          </div>
+
+          <ul v-else class="room-card__points">
+            <li v-for="point in pointsByRoom(room.id)" :key="point.id" class="point-row">
+              <div class="point-row__icon">
+                <UniversalIcon
+                  :icon="getPointMeta(point.type).icon"
+                  :size="20"
+                  :hover-effect="false"
+                  color="var(--colorTextSecondary)"
+                />
+              </div>
+
+              <div class="point-row__main">
+                <span class="point-row__label">
+                  {{ getPointMeta(point.type).label }}
+                </span>
+                <span v-if="point.note" class="point-row__note">
+                  {{ point.note }}
+                </span>
+              </div>
+
+              <div class="point-row__qty">
+                <UniversalInput
+                  :model-value="point.quantity"
+                  type="number"
+                  size="sm"
+                  :min="1"
+                  :step="1"
+                  @update:model-value="(v) => updatePointQty(point, v)"
+                />
+              </div>
+
+              <div class="point-row__actions">
+                <UniversalButton
+                  variant="ghost"
+                  size="sm"
+                  minimal
+                  rounded
+                  left-icon="/icons/edit-pencil.svg"
+                  aria-label="Заметка"
+                  @click="openNoteEdit(point)"
+                />
+                <UniversalButton
+                  variant="ghost"
+                  size="sm"
+                  minimal
+                  rounded
+                  left-icon="/icons/close.svg"
+                  aria-label="Удалить точку"
+                  @click="removePointById(point.id)"
+                />
+              </div>
+            </li>
+          </ul>
+        </section>
+      </div>
+
+      <div v-else class="planner-view__canvas-block">
+        <div class="planner-view__canvas-actions">
+          <UniversalButton
+            variant="secondary"
+            size="sm"
+            left-icon="/icons/grid.svg"
+            :disabled="!project || project.points.length === 0"
+            @click="placeAllPoints"
+          >
+            Разместить все точки
+          </UniversalButton>
+          <span v-if="unplacedCount > 0" class="planner-view__unplaced-info">
+            Не размещено: {{ unplacedCount }}
+          </span>
+        </div>
+
+        <PlannerCanvas
+          :points="project.points"
+          :rooms="project.rooms"
+          @move-point="handleMovePoint"
+          @edit-point="openNoteEdit"
+          @edit-room="openRoomEdit"
+          @select-point="selectedPointId = $event"
+          @select-room="selectedRoomId = $event"
+          @draw-room="handleDrawRoom"
+          @move-room="handleMoveRoom"
+          @resize-room="handleResizeRoom"
+        />
+      </div>
+    </template>
 
     <UniversalModal
       :visible="showAddRoomModal"
@@ -332,12 +348,77 @@
       />
     </UniversalModal>
 
+    <UniversalModal
+      :visible="showRoomEditModal"
+      title="Помещение"
+      confirm-text="Сохранить"
+      :is-confirm-disabled="!roomEditName.trim()"
+      @confirm="handleSaveRoomEdit"
+      @close="showRoomEditModal = false"
+      @update:visible="showRoomEditModal = $event"
+    >
+      <div class="room-edit-modal">
+        <UniversalInput
+          v-model="roomEditName"
+          label="Название"
+          placeholder="Например: Кухня"
+          required
+          clearable
+        />
+        <UniversalButton
+          variant="secondary"
+          left-icon="/icons/trash.svg"
+          @click="handleDeleteRoomFromModal"
+        >
+          Удалить помещение
+        </UniversalButton>
+      </div>
+    </UniversalModal>
+
+    <!-- Печатная версия плана -->
     <div class="print-only">
       <h1>План точек: {{ project?.name }}</h1>
       <p class="print-only__meta">
         Дата: {{ new Date().toLocaleDateString('ru-RU') }} · Помещений:
         {{ project?.rooms.length ?? 0 }} · Точек: {{ totalPoints }}
       </p>
+
+      <div v-if="placedRoomsForPrint.length > 0" class="print-only__canvas">
+        <svg :viewBox="`0 0 ${PRINT_CANVAS_WIDTH} ${PRINT_CANVAS_HEIGHT}`" class="print-only__svg">
+          <g v-for="room in placedRoomsForPrint" :key="room.id">
+            <rect
+              :x="room.x"
+              :y="room.y"
+              :width="room.width"
+              :height="room.height"
+              fill="none"
+              stroke="#333"
+              stroke-width="1.5"
+              stroke-dasharray="4 3"
+            />
+            <text
+              :x="(room.x ?? 0) + 6"
+              :y="(room.y ?? 0) + 16"
+              font-size="12"
+              font-weight="600"
+              fill="#333"
+            >
+              {{ room.name }}
+            </text>
+          </g>
+          <g
+            v-for="point in placedPointsForPrint"
+            :key="point.id"
+            :transform="`translate(${point.x}, ${point.y})`"
+          >
+            <circle r="12" fill="#fff" stroke="#333" stroke-width="1.5" />
+            <text text-anchor="middle" y="4" font-size="10" fill="#333">
+              {{ getPointShortLabel(point.type) }}
+            </text>
+          </g>
+        </svg>
+      </div>
+
       <table class="print-only__table">
         <thead>
           <tr>
@@ -364,29 +445,6 @@
           </template>
         </tbody>
       </table>
-      <div v-if="placedPointsForPrint.length > 0" class="print-only__canvas">
-        <svg :viewBox="`0 0 ${PRINT_CANVAS_WIDTH} ${PRINT_CANVAS_HEIGHT}`" class="print-only__svg">
-          <rect
-            x="0"
-            y="0"
-            :width="PRINT_CANVAS_WIDTH"
-            :height="PRINT_CANVAS_HEIGHT"
-            fill="#fff"
-            stroke="#999"
-            stroke-width="0.5"
-          />
-          <g
-            v-for="point in placedPointsForPrint"
-            :key="point.id"
-            :transform="`translate(${point.x}, ${point.y})`"
-          >
-            <circle r="12" fill="#fff" stroke="#333" stroke-width="1.5" />
-            <text text-anchor="middle" y="4" font-size="10" fill="#333">
-              {{ getPointShortLabel(point.type) }}
-            </text>
-          </g>
-        </svg>
-      </div>
     </div>
   </div>
 </template>
@@ -418,44 +476,23 @@ import type { DropdownOption } from '@/components/UI/UniversalDropdown.vue'
 const store = useProjectStore()
 const { activeProject: project } = storeToRefs(store)
 
-/* Размер холста в см: 12 м × 8 м */
-const PRINT_CANVAS_WIDTH = 1200
-const PRINT_CANVAS_HEIGHT = 800
+/* ---------- Вкладки ---------- */
+const activeTab = ref<'list' | 'canvas'>('list')
+const selectedPointId = ref<string | null>(null)
+const selectedRoomId = ref<string | null>(null)
 
 /* ---------- Общие ---------- */
 const totalPoints = computed<number>(() =>
   (project.value?.points ?? []).reduce((s, p) => s + p.quantity, 0),
 )
 
+const unplacedCount = computed<number>(
+  () => (project.value?.points ?? []).filter((p) => p.x === undefined || p.y === undefined).length,
+)
+
 const exportData = computed(() =>
   project.value ? buildPlannerExport(project.value) : { rooms: [], totalPoints: 0 },
 )
-
-/* ----------  Planner  ---------- */
-const activeTab = ref<'list' | 'canvas'>('list')
-const selectedPointId = ref<string | null>(null)
-
-function handleMovePoint(pointId: string, x: number, y: number): void {
-  if (!project.value) return
-  store.updatePointPosition(project.value.id, pointId, x, y)
-}
-
-function placeAllPoints(): void {
-  if (!project.value) return
-  const unplaced = project.value.points.filter((p) => p.x === undefined || p.y === undefined)
-  if (unplaced.length === 0) {
-    window.alert('Все точки уже размещены')
-    return
-  }
-  // Раскладка сеткой: 6 колонок, шаг 100 см
-  const cols = 6
-  unplaced.forEach((p, idx) => {
-    const col = idx % cols
-    const row = Math.floor(idx / cols)
-    store.updatePointPosition(project.value.id, p.id, 100 + col * 100, 100 + row * 100)
-  })
-  activeTab.value = 'canvas'
-}
 
 /* ---------- Помещения ---------- */
 const showAddRoomModal = ref(false)
@@ -543,42 +580,12 @@ const pointTypeOptions = computed<DropdownOption[]>(() =>
   })),
 )
 
-const placedPointsForPrint = computed(() =>
-  (project.value?.points ?? []).filter((p) => p.x !== undefined && p.y !== undefined),
-)
-
 function pointsByRoom(roomId: string): Point[] {
   return (project.value?.points ?? []).filter((p) => p.roomId === roomId)
 }
 
 function getPointMeta(type: PointType) {
   return getPointTypeMeta(type)
-}
-
-function getPointShortLabel(type: PointType): string {
-  const map: Record<PointType, string> = {
-    socket_1: 'Р1',
-    socket_2: 'Р2',
-    socket_3: 'Р3',
-    socket_4: 'Р4',
-    socket_5: 'Р5',
-    switch_1: 'В1',
-    switch_2: 'В2',
-    switch_3: 'В3',
-    switch_pass: 'ВП',
-    lamp: 'СВ',
-    'socket-lamp': 'П',
-    junction_box: 'РК',
-    breaker_6a: 'А6',
-    breaker_10a: 'А10',
-    breaker_16a: 'А16',
-    breaker_20a: 'А20',
-    breaker_25a: 'А25',
-    breaker_32a: 'А32',
-    breaker_40a: 'А40',
-    breaker_63a: 'А63',
-  }
-  return map[type] ?? '?'
 }
 
 function openAddPoint(roomId: string): void {
@@ -615,7 +622,7 @@ function removePointById(pointId: string): void {
   store.removePoint(project.value.id, pointId)
 }
 
-/* ---------- Шаблоны (для существующей комнаты) ---------- */
+/* ---------- Шаблоны ---------- */
 const showTemplateModal = ref(false)
 const templateRoomId = ref<string | null>(null)
 const templateRoomName = ref('')
@@ -657,6 +664,142 @@ function handleSaveNote(): void {
   noteDraft.value = ''
 }
 
+/* ---------- Редактирование комнаты с холста ---------- */
+const showRoomEditModal = ref(false)
+const roomEditId = ref<string | null>(null)
+const roomEditName = ref('')
+
+function openRoomEdit(room: Room): void {
+  roomEditId.value = room.id
+  roomEditName.value = room.name
+  showRoomEditModal.value = true
+}
+
+function handleSaveRoomEdit(): void {
+  if (!project.value || !roomEditId.value) return
+  const name = roomEditName.value.trim()
+  if (name) {
+    store.renameRoom(project.value.id, roomEditId.value, name)
+  }
+  showRoomEditModal.value = false
+  roomEditId.value = null
+  roomEditName.value = ''
+}
+
+function handleDeleteRoomFromModal(): void {
+  if (!project.value || !roomEditId.value) return
+  const room = project.value.rooms.find((r) => r.id === roomEditId.value)
+  if (!room) return
+  const count = (project.value.points ?? []).filter((p) => p.roomId === room.id).length
+  const ok = window.confirm(
+    count > 0
+      ? `Удалить помещение «${room.name}» и ${count} точек?`
+      : `Удалить помещение «${room.name}»?`,
+  )
+  if (!ok) return
+  store.removeRoom(project.value.id, room.id)
+  showRoomEditModal.value = false
+  roomEditId.value = null
+  roomEditName.value = ''
+}
+
+/* ---------- Холст: обработчики ---------- */
+function handleMovePoint(pointId: string, x: number, y: number): void {
+  if (!project.value) return
+  store.updatePointPosition(project.value.id, pointId, x, y)
+}
+
+function handleMoveRoom(roomId: string, x: number, y: number): void {
+  if (!project.value) return
+  const room = project.value.rooms.find((r) => r.id === roomId)
+  if (!room) return
+  store.updateRoomRect(project.value.id, roomId, {
+    x,
+    y,
+    width: room.width ?? 200,
+    height: room.height ?? 150,
+  })
+}
+
+function handleResizeRoom(
+  roomId: string,
+  rect: { x: number; y: number; width: number; height: number },
+): void {
+  if (!project.value) return
+  store.updateRoomRect(project.value.id, roomId, rect)
+}
+
+function handleDrawRoom(rect: { x: number; y: number; width: number; height: number }): void {
+  if (!project.value) return
+  // Создаём комнату с именем «Комната N» и сразу ставим прямоугольник
+  const name = `Комната ${project.value.rooms.length + 1}`
+  const room = store.addRoom(project.value.id, name)
+  store.updateRoomRect(project.value.id, room.id, rect)
+}
+
+/* ---------- «Разместить все» ---------- */
+function placeAllPoints(): void {
+  if (!project.value) return
+  const unplaced = project.value.points.filter((p) => p.x === undefined || p.y === undefined)
+  if (unplaced.length === 0) {
+    window.alert('Все точки уже размещены')
+    return
+  }
+
+  // Раскладка: для каждой комнаты — сетка внутри её прямоугольника (если есть),
+  // иначе — общая сетка 6×N
+  const roomsWithRect = project.value.rooms.filter(
+    (r) =>
+      r.x !== undefined && r.y !== undefined && r.width !== undefined && r.height !== undefined,
+  )
+
+  const roomMap = new Map(project.value.rooms.map((r) => [r.id, r]))
+
+  // Если у комнаты есть прямоугольник — раскладываем точки внутри него
+  // иначе — в общую сетку 6×N
+  const unplacedByRoom = new Map<string, Point[]>()
+  for (const p of unplaced) {
+    const list = unplacedByRoom.get(p.roomId) ?? []
+    list.push(p)
+    unplacedByRoom.set(p.roomId, list)
+  }
+
+  for (const [roomId, points] of unplacedByRoom.entries()) {
+    const room = roomMap.get(roomId)
+    const rect =
+      room &&
+      room.x !== undefined &&
+      room.y !== undefined &&
+      room.width !== undefined &&
+      room.height !== undefined
+        ? { x: room.x, y: room.y, width: room.width, height: room.height }
+        : null
+
+    if (rect) {
+      // Сетка внутри прямоугольника: 3 колонки, отступ 30 см
+      const cols = 3
+      const pad = 30
+      const cellW = (rect.width - pad * 2) / cols
+      const cellH = 60
+      points.forEach((p, idx) => {
+        const col = idx % cols
+        const row = Math.floor(idx / cols)
+        const x = rect.x + pad + cellW * (col + 0.5)
+        const y = rect.y + pad + 20 + cellH * row
+        store.updatePointPosition(project.value.id, p.id, x, y)
+      })
+    } else {
+      // Общая сетка
+      const cols = 6
+      points.forEach((p, idx) => {
+        const col = idx % cols
+        const row = Math.floor(idx / cols)
+        store.updatePointPosition(project.value.id, p.id, 100 + col * 100, 100 + row * 100)
+      })
+    }
+  }
+}
+
 /* ---------- Синхронизация / экспорт ---------- */
 function syncEstimate(): void {
   if (!project.value) return
@@ -669,6 +812,48 @@ function exportPlan(): void {
   window.print()
 }
 
+/* ---------- Печать: computed ---------- */
+const PRINT_CANVAS_WIDTH = 1200
+const PRINT_CANVAS_HEIGHT = 800
+
+const placedPointsForPrint = computed(() =>
+  (project.value?.points ?? []).filter((p) => p.x !== undefined && p.y !== undefined),
+)
+
+const placedRoomsForPrint = computed(() =>
+  (project.value?.rooms ?? []).filter(
+    (r) =>
+      r.x !== undefined && r.y !== undefined && r.width !== undefined && r.height !== undefined,
+  ),
+)
+
+const SHORT_LABELS: Record<PointType, string> = {
+  socket_1: 'Р1',
+  socket_2: 'Р2',
+  socket_3: 'Р3',
+  socket_4: 'Р4',
+  socket_5: 'Р5',
+  switch_1: 'В1',
+  switch_2: 'В2',
+  switch_3: 'В3',
+  switch_pass: 'ВП',
+  lamp: 'СВ',
+  'socket-lamp': 'П',
+  junction_box: 'РК',
+  breaker_6a: 'А6',
+  breaker_10a: 'А10',
+  breaker_16a: 'А16',
+  breaker_20a: 'А20',
+  breaker_25a: 'А25',
+  breaker_32a: 'А32',
+  breaker_40a: 'А40',
+  breaker_63a: 'А63',
+}
+
+function getPointShortLabel(type: PointType): string {
+  return SHORT_LABELS[type] ?? '?'
+}
+
 /* ---------- Сброс при смене проекта ---------- */
 watch(project, () => {
   editingRoomId.value = null
@@ -677,6 +862,11 @@ watch(project, () => {
   showAddPointModal.value = false
   showTemplateModal.value = false
   showNoteModal.value = false
+  showRoomEditModal.value = false
+  roomEditId.value = null
+  roomEditName.value = ''
+  selectedPointId.value = null
+  selectedRoomId.value = null
 })
 </script>
 
@@ -713,13 +903,53 @@ watch(project, () => {
     gap: var(--spacing-s);
     flex-wrap: wrap;
   }
+  &__tabs {
+    display: flex;
+    gap: var(--spacing-xxs);
+    border-bottom: var(--borderDefault);
+    margin-bottom: var(--spacing-m);
+  }
   &__rooms {
     display: flex;
     flex-direction: column;
     gap: var(--spacing-m);
   }
+  &__canvas-block {
+    display: flex;
+    flex-direction: column;
+    gap: var(--spacing-s);
+  }
+  &__canvas-actions {
+    display: flex;
+    align-items: center;
+    gap: var(--spacing-s);
+    flex-wrap: wrap;
+  }
+  &__unplaced-info {
+    font-family: var(--fontFamilyBody);
+    font-size: var(--descriptionFontSize);
+    color: var(--colorTextTertiary);
+  }
 }
-
+.planner-tab {
+  padding: var(--spacing-xs) var(--spacing-m);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--fontFamilyHeading);
+  font-size: var(--defaultFontSize);
+  font-weight: var(--textFontWeight);
+  color: var(--colorTextSecondary);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  &:hover {
+    color: var(--colorTextPrimary);
+  }
+  &.is-active {
+    color: var(--colorPrimary);
+    border-bottom-color: var(--colorPrimary);
+  }
+}
 .room-card {
   border: var(--borderDefault);
   border-radius: var(--borderRadiusSmall);
@@ -811,6 +1041,7 @@ watch(project, () => {
   }
   &__qty {
     flex-shrink: 0;
+    width: 100px;
   }
   &__actions {
     display: flex;
@@ -821,7 +1052,8 @@ watch(project, () => {
 
 .room-modal,
 .point-modal,
-.template-modal {
+.template-modal,
+.room-edit-modal {
   display: flex;
   flex-direction: column;
   gap: var(--spacing-m);
@@ -897,35 +1129,12 @@ watch(project, () => {
 .print-only {
   display: none;
 }
-.planner-view__tabs {
-  display: flex;
-  gap: var(--spacing-xxs);
-  border-bottom: var(--borderDefault);
-  margin-bottom: var(--spacing-m);
-}
-.planner-tab {
-  padding: var(--spacing-xs) var(--spacing-m);
-  background: transparent;
-  border: none;
-  border-bottom: 2px solid transparent;
-  font-family: var(--fontFamilyHeading);
-  font-size: var(--defaultFontSize);
-  font-weight: var(--textFontWeight);
-  color: var(--colorTextSecondary);
-  cursor: pointer;
-  transition: var(--transitionAll);
-  &:hover {
-    color: var(--colorTextPrimary);
-  }
-  &.is-active {
-    color: var(--colorPrimary);
-    border-bottom-color: var(--colorPrimary);
-  }
-}
 
 @media print {
   .planner-view__header,
-  .planner-view__rooms {
+  .planner-view__tabs,
+  .planner-view__rooms,
+  .planner-view__canvas-block {
     display: none !important;
   }
 }
