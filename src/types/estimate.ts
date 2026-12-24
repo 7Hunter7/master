@@ -64,6 +64,13 @@ export interface Room {
   id: string
   projectId: string
   name: string
+  /** Прямоугольник на плане (см от левого верхнего угла). Опционально — комната может быть без координат. */
+  x?: number
+  y?: number
+  width?: number
+  height?: number
+  /** Цвет комнаты (hex). Опционально — для визуального различия. */
+  color?: string
 }
 
 export interface Point {
