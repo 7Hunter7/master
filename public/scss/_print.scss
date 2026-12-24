@@ -246,7 +246,7 @@
       margin: 0 0 12pt !important;
     }
     &__canvas {
-      margin-top: 12pt;
+      margin: 12pt 0;
       page-break-inside: avoid;
       break-inside: avoid;
     }
@@ -255,6 +255,8 @@
       max-width: 180mm;
       height: auto;
       display: block;
+      border: 0.5pt solid #999;
+      background: #fff;
     }
     &__table {
       width: 100% !important;
