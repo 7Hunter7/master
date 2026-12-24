@@ -364,6 +364,29 @@
           </template>
         </tbody>
       </table>
+      <div v-if="placedPointsForPrint.length > 0" class="print-only__canvas">
+        <svg :viewBox="`0 0 ${PRINT_CANVAS_WIDTH} ${PRINT_CANVAS_HEIGHT}`" class="print-only__svg">
+          <rect
+            x="0"
+            y="0"
+            :width="PRINT_CANVAS_WIDTH"
+            :height="PRINT_CANVAS_HEIGHT"
+            fill="#fff"
+            stroke="#999"
+            stroke-width="0.5"
+          />
+          <g
+            v-for="point in placedPointsForPrint"
+            :key="point.id"
+            :transform="`translate(${point.x}, ${point.y})`"
+          >
+            <circle r="12" fill="#fff" stroke="#333" stroke-width="1.5" />
+            <text text-anchor="middle" y="4" font-size="10" fill="#333">
+              {{ getPointShortLabel(point.type) }}
+            </text>
+          </g>
+        </svg>
+      </div>
     </div>
   </div>
 </template>
@@ -394,6 +417,10 @@ import type { DropdownOption } from '@/components/UI/UniversalDropdown.vue'
 
 const store = useProjectStore()
 const { activeProject: project } = storeToRefs(store)
+
+/* Размер холста в см: 12 м × 8 м */
+const PRINT_CANVAS_WIDTH = 1200
+const PRINT_CANVAS_HEIGHT = 800
 
 /* ---------- Общие ---------- */
 const totalPoints = computed<number>(() =>
@@ -516,12 +543,42 @@ const pointTypeOptions = computed<DropdownOption[]>(() =>
   })),
 )
 
+const placedPointsForPrint = computed(() =>
+  (project.value?.points ?? []).filter((p) => p.x !== undefined && p.y !== undefined),
+)
+
 function pointsByRoom(roomId: string): Point[] {
   return (project.value?.points ?? []).filter((p) => p.roomId === roomId)
 }
 
 function getPointMeta(type: PointType) {
   return getPointTypeMeta(type)
+}
+
+function getPointShortLabel(type: PointType): string {
+  const map: Record<PointType, string> = {
+    socket_1: 'Р1',
+    socket_2: 'Р2',
+    socket_3: 'Р3',
+    socket_4: 'Р4',
+    socket_5: 'Р5',
+    switch_1: 'В1',
+    switch_2: 'В2',
+    switch_3: 'В3',
+    switch_pass: 'ВП',
+    lamp: 'СВ',
+    'socket-lamp': 'П',
+    junction_box: 'РК',
+    breaker_6a: 'А6',
+    breaker_10a: 'А10',
+    breaker_16a: 'А16',
+    breaker_20a: 'А20',
+    breaker_25a: 'А25',
+    breaker_32a: 'А32',
+    breaker_40a: 'А40',
+    breaker_63a: 'А63',
+  }
+  return map[type] ?? '?'
 }
 
 function openAddPoint(roomId: string): void {
