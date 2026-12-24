@@ -33,8 +33,35 @@
         >
           Добавить помещение
         </UniversalButton>
+        <UniversalButton
+          variant="secondary"
+          left-icon="/icons/grid.svg"
+          :disabled="!project || project.points.length === 0"
+          @click="placeAllPoints"
+        >
+          Разместить все
+        </UniversalButton>
       </div>
     </header>
+
+    <div class="planner-view__tabs">
+      <button
+        type="button"
+        class="planner-tab"
+        :class="{ 'is-active': activeTab === 'list' }"
+        @click="activeTab = 'list'"
+      >
+        Список
+      </button>
+      <button
+        type="button"
+        class="planner-tab"
+        :class="{ 'is-active': activeTab === 'canvas' }"
+        @click="activeTab = 'canvas'"
+      >
+        Холст
+      </button>
+    </div>
 
     <UniversalErrorState
       v-if="!project"
@@ -56,7 +83,7 @@
       </template>
     </UniversalEmptyState>
 
-    <div v-else class="planner-view__rooms">
+    <div v-if="activeTab === 'list'" class="planner-view__rooms">
       <section v-for="room in project.rooms" :key="room.id" class="room-card">
         <header class="room-card__header">
           <input
@@ -165,6 +192,14 @@
         </ul>
       </section>
     </div>
+
+    <PlannerCanvas
+      v-else
+      :points="project?.points ?? []"
+      @move-point="handleMovePoint"
+      @edit-point="openNoteEdit"
+      @select-point="selectedPointId = $event"
+    />
 
     <UniversalModal
       :visible="showAddRoomModal"
@@ -345,6 +380,7 @@ import UniversalCheckBox from '@/components/UI/UniversalCheckBox.vue'
 import UniversalModal from '@/components/UI/UniversalModal.vue'
 import UniversalEmptyState from '@/components/UI/UniversalEmptyState.vue'
 import UniversalErrorState from '@/components/UI/UniversalErrorState.vue'
+import PlannerCanvas from '@/components/planner/PlannerCanvas.vue'
 import { buildEstimateFromPoints, buildPlannerExport } from '@/composables/usePointsToEstimate'
 import { ROOM_TEMPLATES, type RoomTemplate } from '@/data/roomTemplates'
 import {
@@ -367,6 +403,32 @@ const totalPoints = computed<number>(() =>
 const exportData = computed(() =>
   project.value ? buildPlannerExport(project.value) : { rooms: [], totalPoints: 0 },
 )
+
+/* ----------  Planner  ---------- */
+const activeTab = ref<'list' | 'canvas'>('list')
+const selectedPointId = ref<string | null>(null)
+
+function handleMovePoint(pointId: string, x: number, y: number): void {
+  if (!project.value) return
+  store.updatePointPosition(project.value.id, pointId, x, y)
+}
+
+function placeAllPoints(): void {
+  if (!project.value) return
+  const unplaced = project.value.points.filter((p) => p.x === undefined || p.y === undefined)
+  if (unplaced.length === 0) {
+    window.alert('Все точки уже размещены')
+    return
+  }
+  // Раскладка сеткой: 6 колонок, шаг 100 см
+  const cols = 6
+  unplaced.forEach((p, idx) => {
+    const col = idx % cols
+    const row = Math.floor(idx / cols)
+    store.updatePointPosition(project.value.id, p.id, 100 + col * 100, 100 + row * 100)
+  })
+  activeTab.value = 'canvas'
+}
 
 /* ---------- Помещения ---------- */
 const showAddRoomModal = ref(false)
@@ -777,6 +839,31 @@ watch(project, () => {
 }
 .print-only {
   display: none;
+}
+.planner-view__tabs {
+  display: flex;
+  gap: var(--spacing-xxs);
+  border-bottom: var(--borderDefault);
+  margin-bottom: var(--spacing-m);
+}
+.planner-tab {
+  padding: var(--spacing-xs) var(--spacing-m);
+  background: transparent;
+  border: none;
+  border-bottom: 2px solid transparent;
+  font-family: var(--fontFamilyHeading);
+  font-size: var(--defaultFontSize);
+  font-weight: var(--textFontWeight);
+  color: var(--colorTextSecondary);
+  cursor: pointer;
+  transition: var(--transitionAll);
+  &:hover {
+    color: var(--colorTextPrimary);
+  }
+  &.is-active {
+    color: var(--colorPrimary);
+    border-bottom-color: var(--colorPrimary);
+  }
 }
 
 @media print {

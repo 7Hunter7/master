@@ -2,7 +2,7 @@ import { defineStore } from 'pinia'
 import { ref, computed } from 'vue'
 import type { Project, EstimateItem, Room, PointType, Point } from '@/types/estimate'
 /*
-Замечание по crypto.randomUUID(): поддерживается во всех современных браузерах (Chrome 92+, Firefox 95+, Safari 15.4+). 
+Замечание по crypto.randomUUID(): поддерживается во всех современных браузерах (Chrome 92+, Firefox 95+, Safari 15.4+).
 Если нужна поддержка старых — заменитm на nanoid.
 */
 const STORAGE_KEY = 'electrical-estimator:projects:v1'
@@ -318,6 +318,7 @@ export const useProjectStore = defineStore('projects', () => {
     updateItem,
     removeItem,
     replaceItems,
+    updatePointPosition,
     exportToJson,
     importFromJson,
     // Планировщик
