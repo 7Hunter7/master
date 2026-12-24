@@ -245,6 +245,17 @@
       color: #555 !important;
       margin: 0 0 12pt !important;
     }
+    &__canvas {
+      margin-top: 12pt;
+      page-break-inside: avoid;
+      break-inside: avoid;
+    }
+    &__svg {
+      width: 100%;
+      max-width: 180mm;
+      height: auto;
+      display: block;
+    }
     &__table {
       width: 100% !important;
       border-collapse: collapse;
